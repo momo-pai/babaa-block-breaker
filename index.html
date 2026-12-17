@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>ババアブロック崩し</title><!-- v0.7.5 -->
+<title>ババアブロック崩し</title><!-- v0.7.6 -->
 <style>
 *{box-sizing:border-box}
 :root{--gold:#f0c86a;--red:#8f231d;--red2:#d24d31;--dark:#081013;--teal:#0e2830;--teal2:#123c46;--ink:#05080a}
@@ -130,7 +130,7 @@ body.playing #gameWrap{display:flex;flex-direction:column}body.playing .cabinet{
 .story-window:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 20%,#ffffff0f,transparent 45%)}
 .story-window:after{content:"";position:absolute;inset:0;background:linear-gradient(#05080b 0%,transparent 22%,transparent 78%,#05080b 100%);pointer-events:none}
 .story-track{position:absolute;top:0;left:8%;width:84%;transform-origin:50% 0;transform:rotateX(42deg);color:#ffdb79;text-align:center;font-weight:900;letter-spacing:.07em;text-shadow:0 0 7px #c08a3144}
-.story-text{animation:openingCrawl 60s linear infinite;font-size:clamp(11px,1.7vw,17px);line-height:1.5;padding-top:clamp(90px,12dvh,130px);padding-bottom:120px}
+.story-text{animation:openingCrawl 60s linear forwards;font-size:clamp(11px,1.7vw,17px);line-height:1.5;padding-top:clamp(90px,12dvh,130px);padding-bottom:120px}
 .story-text p{margin:0 0 .95em}.story-text h2{font-size:1.08em;margin:0 0 .85em}.story-text .episode{font-size:.68em;letter-spacing:.22em}
 @keyframes openingCrawl{from{transform:translateY(0)}to{transform:translateY(-100%)}}
 .story-window.frozen .story-text{animation-play-state:paused}
@@ -147,6 +147,7 @@ body.playing #gameWrap{display:flex;flex-direction:column}body.playing .cabinet{
 
 
 .title-screen{display:grid;place-items:center;padding:0;height:100dvh;min-height:0;background:#050608;overflow:hidden}.title-screen:before,.title-screen:after{display:none}.title-screen .poster{position:relative;width:min(100vw,56.28dvh);aspect-ratio:941/1672;min-height:0;max-width:none;padding:0;margin:0;display:block;container-type:inline-size}.arcade-art{position:absolute;inset:0;background:url('assets/title_arcade.webp') center/100% 100% no-repeat}.arcade-art .story-window{position:absolute;left:17%;top:35%;transform:none;width:66%;height:23%;margin:0;border:0;background:#05080b99;perspective:120cqw}.story-track{left:4%;width:92%;transform:rotateX(28deg)}.story-text{font-size:3cqw;letter-spacing:0;line-height:1.65;padding-top:41cqw;padding-bottom:35cqw;word-break:keep-all}.story-text p{white-space:nowrap}.title-screen .story-tools{position:absolute;left:15%;right:15%;top:73%;bottom:auto;height:4%;margin:0;justify-content:center;gap:2cqw}.title-screen .story-tools button{font-size:2.65cqw;padding:1cqw 2cqw;white-space:nowrap}.title-screen .title-buttons{position:absolute;left:15%;right:15%;top:78%;bottom:7%;padding:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1.3fr 1fr auto;gap:1.5cqw}.title-screen .title-buttons button{font-size:3.2cqw;padding:0;min-height:0;border-width:1.5px;white-space:nowrap}.title-screen .title-buttons .primary{grid-column:1/-1;font-size:5cqw}.title-screen .title-buttons .secondary{grid-row:2}.title-screen .title-buttons .version{grid-row:3;grid-column:1/-1;font-size:2.2cqw}.story-text h2{font-size:1.1em}
+.arcade-art .story-window{z-index:2;perspective:420px;perspective-origin:50% 100%;transition:opacity .8s ease,visibility 0s linear 0s}.arcade-art .story-track{z-index:1;transform-origin:50% 100%;transform-style:preserve-3d;transform:rotateX(48deg)}.arcade-art .story-text{animation-duration:48s;padding-top:10cqw}.story-window.crawl-finished,.story-tools.crawl-finished{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .8s ease,visibility 0s linear .8s}
 @media(prefers-reduced-motion:reduce){.arcade-art .story-window{overflow:auto;perspective:none}.story-track{transform:none;position:static;margin:auto}.story-text{animation:none;padding:6px 0}}
 body.playing.clearing .play-toolbar{visibility:hidden;pointer-events:none}
 </style>
@@ -174,7 +175,7 @@ body.playing.clearing .play-toolbar{visibility:hidden;pointer-events:none}
 </div></div></div></div><div class="story-tools"><button type="button" id="storyPause">物語を一時停止</button><button type="button" id="storyReplay">最初から</button></div>
     <div class="title-buttons">
       <button id="titleStart" class="primary">GAME START</button>
-      <span class="version">VER. 0.7.5</span><button id="titleRules" class="secondary">ルール説明</button><button id="titleRanking" class="secondary">ランキングを見る</button>
+      <span class="version">VER. 0.7.6</span><button id="titleRules" class="secondary">ルール説明</button><button id="titleRanking" class="secondary">ランキングを見る</button>
     </div>
   </div>
 </section>
@@ -397,9 +398,11 @@ $('#save').onclick=async()=>{if(state!=='over'||registered)return;let name=$('#p
 $('#showrank').onclick=renderRanks;$('#titleRanking').onclick=renderRanks;$('#closeRank').onclick=()=>$('#ranking').hidden=true;
 const sv=document.getElementById('sfxvol'),svo=document.getElementById('sfxval'),sm=document.getElementById('muteSfx');sv.value=Math.round(sfxVolume*100);svo.value=sv.value+'%';function syncSfxUI(){svo.value=Math.round(sfxVolume*100)+'%';sm.textContent=sfxMuted?'効果音 OFF':'効果音 ON'}syncSfxUI();sv.oninput=e=>{sfxVolume=Number(e.target.value)/100;localStorage.setItem('babaa-sfx-volume',String(Math.round(sfxVolume*100)));syncSfxUI();preloadSfx()};sm.onclick=()=>{sfxMuted=!sfxMuted;localStorage.setItem('babaa-sfx-muted',sfxMuted?'1':'0');syncSfxUI();if(!sfxMuted)preloadSfx()};
 
-const storyWindow=document.getElementById('storyWindow'),storyText=document.getElementById('storyText'),storyPause=document.getElementById('storyPause');
+const storyWindow=document.getElementById('storyWindow'),storyText=document.getElementById('storyText'),storyPause=document.getElementById('storyPause'),storyTools=document.querySelector('.story-tools');
+function finishOpeningCrawl(){storyWindow.classList.add('crawl-finished');storyTools.classList.add('crawl-finished');}
+storyText.addEventListener('animationend',e=>{if(e.animationName==='openingCrawl')finishOpeningCrawl()});
 storyPause.onclick=()=>{const frozen=storyWindow.classList.toggle('frozen');storyPause.textContent=frozen?'物語を再開':'物語を一時停止';};
-document.getElementById('storyReplay').onclick=()=>{storyWindow.classList.remove('frozen');storyPause.textContent='物語を一時停止';storyText.style.animation='none';void storyText.offsetHeight;storyText.style.animation='';};
+document.getElementById('storyReplay').onclick=()=>{storyWindow.classList.remove('frozen','crawl-finished');storyTools.classList.remove('crawl-finished');storyPause.textContent='物語を一時停止';storyText.style.animation='none';void storyText.offsetHeight;storyText.style.animation='';};
 document.getElementById('titleRules').onclick=()=>{document.getElementById('rules').hidden=false;document.getElementById('ranking').hidden=true;};
 document.getElementById('closeRules').onclick=()=>{document.getElementById('rules').hidden=true;};
 
