@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>ババアブロック崩し</title><!-- v0.6.6 -->
+<style>
+*{box-sizing:border-box}
+:root{--gold:#f0c86a;--red:#8f231d;--red2:#d24d31;--dark:#081013;--teal:#0e2830;--teal2:#123c46;--ink:#05080a}
+html,body{margin:0;padding:0;background:radial-gradient(circle at top,#11352f 0,#081416 40%,#060b0d 100%);color:#fff2ce;font-family:system-ui,sans-serif}
+body{min-height:100dvh;text-align:center}
+body.playing{overflow:hidden;background:#000}
+main{max-width:980px;margin:auto;padding:12px 12px 24px}
+button{background:linear-gradient(180deg,#205560,#12363c);color:#fff;border:3px solid #ffcf65;padding:11px 20px;border-radius:14px;font-weight:900;cursor:pointer;box-shadow:0 4px 0 #8b5d23}
+button:active{transform:translateY(2px);box-shadow:0 2px 0 #8b5d23}
+input{accent-color:#ffcf65}
+[hidden]{display:none!important}
+
+/* title screen */
+.title-screen{position:relative;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:18px;background:#050608;overflow:hidden}
+.title-screen:before{content:"";position:absolute;inset:0;background:url('assets/title_arcade.webp') center center/contain no-repeat;filter:drop-shadow(0 18px 24px rgba(0,0,0,.45));opacity:1}
+.title-screen:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0007 0,#0001 28%,#0008 100%),radial-gradient(circle at 50% 10%,#ffffff10,transparent 28%),radial-gradient(circle at 50% 120%,#000 0,#0000 40%);pointer-events:none}
+.poster{position:relative;z-index:1;width:min(100%,560px);padding:0;border:none;border-radius:28px;background:transparent;box-shadow:none;display:flex;flex-direction:column;justify-content:flex-end;min-height:min(88dvh,980px)}
+.poster-kicker{display:none}
+.poster-title{position:absolute;left:-9999px}
+.poster-sub{position:absolute;left:-9999px}
+.poster-machine{display:none}
+.poster-copy{margin:auto 0 18px;padding:16px 18px;border-radius:18px;background:linear-gradient(180deg,#00000090,#0c1016d8);backdrop-filter:blur(6px);font-size:15px;line-height:1.6;color:#fff2d2;box-shadow:0 10px 30px #0007}
+.title-buttons{display:flex;flex-direction:column;gap:12px;padding:0 4px 12px}
+.title-buttons .primary{font-size:22px;padding:16px 20px;border-radius:18px;background:linear-gradient(180deg,#f1c864,#c88b25);color:#231306;border-color:#ffeab6;box-shadow:0 6px 0 #6e4311}
+.title-buttons .secondary{background:linear-gradient(180deg,#1c3240,#0e1821)}
+@media (max-width:700px){
+  .title-screen{padding:10px}
+  .title-screen:before{background-size:cover;background-position:center top}
+  .poster{width:min(100%,420px);min-height:100dvh;padding-top:58dvh}
+  .poster-copy{font-size:13px;line-height:1.5;margin:0 0 14px;padding:12px 14px}
+  .title-buttons .primary{font-size:20px;padding:15px 18px}
+}
+
+/* regular cabinet */
+.cabinet{position:relative;margin:auto;max-width:860px;padding:16px 16px 22px;border-radius:26px;background:linear-gradient(180deg,#92251f 0,#591612 32%,#141414 33%,#0b0d0f 100%);border:5px solid #32130f;box-shadow:0 18px 40px #000a,inset 0 0 0 3px #d8913d,inset 0 0 0 8px #3b1210}
+.cabinet:before,.cabinet:after{content:"";position:absolute;top:92px;bottom:22px;width:20px;border-radius:10px;background:linear-gradient(180deg,#4d1010,#8e2d18 15%,#d54d2f 50%,#801f15 85%,#250909);box-shadow:inset 0 0 0 2px #ffcf65aa}.cabinet:before{left:-10px}.cabinet:after{right:-10px}
+.marquee{margin:2px auto 16px;width:min(100%,740px);padding:18px 12px 12px;border-radius:18px;background:linear-gradient(180deg,#30100f 0,#6a1d16 40%,#22090a 100%);border:4px solid #f0c86a;box-shadow:0 0 20px #ffbb4455,inset 0 0 16px #0008}
+.marquee h1{font-size:clamp(32px,7vw,58px);line-height:1;margin:0;color:var(--gold);text-shadow:0 3px 0 #603814,0 0 18px #ffdd86aa;letter-spacing:.03em}.marquee p{margin:10px 0 0;font-size:clamp(13px,2.2vw,20px);color:#fff1c2}
+.arcade-sub{display:flex;justify-content:space-between;gap:8px;margin:0 auto 8px;max-width:740px;font-weight:700;color:#ffd98e;font-size:12px;letter-spacing:.08em;opacity:.9}
+.screen-shell{position:relative;margin:auto;width:min(100%,740px);padding:20px 20px 28px;border-radius:28px;background:linear-gradient(180deg,#0d1a20,#070d10);border:4px solid #717676;box-shadow:inset 0 0 0 8px #191d22,inset 0 0 60px #000b,0 8px 18px #0009}.screen-shell:before{content:"";position:absolute;inset:10px;border-radius:20px;pointer-events:none;box-shadow:inset 0 0 0 2px #2d3338,inset 0 0 40px #ffffff11}
+.screen-header{display:flex;justify-content:space-between;gap:10px;align-items:center;max-width:660px;margin:0 auto 10px;padding:0 8px;font-size:12px;color:#ffdd97;font-weight:800}.screen-header .live{color:#ff7f74;text-shadow:0 0 10px #ff6}
+canvas{display:block;width:100%;max-width:660px;margin:auto;aspect-ratio:640/700;touch-action:none;background:#05090b;border-radius:10px;border:3px solid #4e5b61;box-shadow:inset 0 0 28px #000,0 0 18px #6bd0ff22}.screen-glass{position:absolute;pointer-events:none;inset:58px 42px 42px;background:linear-gradient(120deg,#ffffff12 0 18%,transparent 28% 72%,#ffffff08 82%,transparent 100%);border-radius:18px}
+.panel{margin:18px auto 0;width:min(100%,760px);background:linear-gradient(180deg,#12363d 0,#0f2224 100%);border:4px solid #d9a24f;border-radius:20px;box-shadow:inset 0 0 0 3px #224d56, inset 0 0 30px #0007;padding:14px 16px 18px}
+.controls{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 16px;align-items:center}.controls label{display:flex;align-items:center;gap:8px;font-weight:700}.footer-note{font-size:12px;color:#ecd7ae;opacity:.9;margin-top:12px}
+#over,#ranking{padding:14px;background:#102022;border:3px solid #c99a57;border-radius:18px;margin:14px auto 8px;max-width:760px;box-shadow:0 8px 18px #0004}#ranking ol{text-align:left}
+.legend-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px;margin:14px auto 0;max-width:760px}.item-card{background:linear-gradient(180deg,#182c31,#0c1719);border:2px solid #d8a44e;border-radius:16px;padding:10px 8px 12px;box-shadow:inset 0 0 0 2px #244348}.badge{display:inline-flex;min-width:44px;justify-content:center;align-items:center;height:32px;padding:0 10px;border-radius:999px;font-weight:900;font-size:14px;margin-bottom:6px;color:#111;border:2px solid #fff6;background:#ffe9a6}.badge.cat{background:#ffc4d7}.badge.multi{background:#ffef95}.badge.wide{background:#9bd9ff}.badge.short{background:#ff9d9d}.badge.fly{background:#b8ffb3}.item-card strong{display:block;color:#ffd98e;font-size:15px}.item-card small{display:block;color:#f4ecd2;opacity:.9;line-height:1.4}
+
+/* playing mode */
+body.playing main{max-width:none;padding:0}
+body.playing .cabinet{max-width:none;border-radius:0;border:none;box-shadow:none;padding:0;background:#000}
+body.playing .cabinet:before,body.playing .cabinet:after,body.playing .marquee,body.playing .arcade-sub,body.playing .legend-grid,body.playing #showrank{display:none!important}
+body.playing .screen-shell{width:100vw;height:100dvh;max-width:none;padding:0;border:none;border-radius:0;background:#000;box-shadow:none}
+body.playing .screen-shell:before,body.playing .screen-glass{display:none}
+body.playing .screen-header{position:fixed;top:0;left:0;right:0;max-width:none;z-index:20;padding:calc(env(safe-area-inset-top,0px) + 6px) 10px 8px;background:linear-gradient(180deg,#000d,#0007 65%,transparent);font-size:11px}
+body.playing canvas{width:100vw;height:100dvh;max-width:none;aspect-ratio:auto;border:none;border-radius:0;box-shadow:none;object-fit:contain;background:#000}
+body.playing .panel{position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);z-index:21;margin:0;width:auto;border-width:2px;border-radius:18px;padding:8px 10px 10px;background:linear-gradient(180deg,#09181dcf,#061015dc);backdrop-filter:blur(8px)}
+body.playing .controls{gap:8px 10px}
+body.playing .controls label{font-size:12px}
+body.playing .controls button{padding:8px 12px;border-width:2px;border-radius:12px;font-size:12px}
+body.playing .footer-note{display:none}
+body.playing #over,body.playing #ranking{position:fixed;left:10px;right:10px;top:50%;transform:translateY(-50%);z-index:30;margin:0;max-width:none;background:#0b1618f2}
+
+@media (max-width:700px){
+  main{padding:8px}
+  .cabinet{padding:10px 8px 14px;border-radius:18px}
+  .screen-shell{padding:14px 12px 18px}
+  .screen-glass{inset:46px 24px 30px}
+  .controls{gap:10px}
+  button{padding:10px 15px}
+}
+body:not(.playing) #ranking{position:fixed;z-index:40;top:50%;left:50%;transform:translate(-50%,-50%);width:min(92vw,600px);max-height:80dvh;overflow:auto;margin:0;background:#102022} body.playing #ranking{max-height:80dvh;overflow:auto}
+
+/* v0.6.2: game canvas and toolbar occupy separate layout rows */
+body.playing #gameWrap{position:fixed;inset:0;overflow:hidden;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);width:100%;height:100dvh}
+body.playing .cabinet{display:flex;flex-direction:column;height:100%;width:100%;min-height:0}
+body.playing .screen-shell{flex:1 1 0;min-height:0;width:100%;height:auto;display:flex;align-items:center;justify-content:center;container-type:size;overflow:hidden}
+body.playing .screen-header{display:none!important}
+body.playing canvas{width:min(100cqw,91.428571cqh);height:auto;aspect-ratio:640/700;max-height:100%;object-fit:fill;flex:none;margin:0;display:block}
+body.playing .panel{display:none!important}
+body.playing .play-toolbar:not([hidden]){display:flex;flex:none;justify-content:center;align-items:center;min-height:42px;padding:3px 10px;background:#101d20;gap:8px}
+.play-toolbar button{font-size:12px;padding:5px 14px;border-width:1px;border-radius:8px;box-shadow:none;min-height:32px}
+body.playing.menu-open .panel{display:block!important;position:fixed;left:10px;right:10px;bottom:auto;top:50%;transform:translateY(-50%);max-width:430px;margin:auto;z-index:25;padding:16px;max-height:80dvh;overflow:auto;background:#10272c}
+body.playing.menu-open .panel .controls{display:flex;flex-direction:column;align-items:stretch}
+body.playing.menu-open .panel label{justify-content:space-between}
+body.playing #over{max-height:85dvh;overflow:auto}
+
+.poster-copy{display:flex;flex-direction:column;align-items:center;gap:5px}.pixel-copy{display:block;width:auto;max-width:100%;height:auto;max-height:36px;object-fit:contain;image-rendering:pixelated}@media(max-width:700px){.pixel-copy{max-height:25px}}
+</style>
+</head>
+<body>
+<section id="titleScreen" class="title-screen">
+  <div class="poster">
+    <div class="poster-kicker">TASTE THE ABSURD ／ すももパイ ARCADE</div>
+    <h1 class="poster-title">ババアブロック崩し</h1>
+    <p class="poster-sub">崩せ、守れ、訴えられるな。</p>
+    <div class="poster-machine">
+      <div class="poster-screen"></div>
+      <div class="poster-panel"></div>
+      <div class="buttons"><div class="stick"></div><div class="btns"><span></span><span></span><span></span><span></span></div></div>
+    </div>
+    <p class="poster-copy"><img class="pixel-copy" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAXMAAAAXCAYAAAD5qK9qAAAEhUlEQVR4nO1dba4TMQx8Rdz/OhyKQ5QfsFIV/DG2x8m2zyMhXreJk02c8dh5gsfz96+vwWAwGLw3fpyewGAwGAzqGDIfDAaDD8CQ+WAwGHwAhswHg8HgA4CS+fPfn12QxovMYedcB73Y7Xu7cOq9ni9/f+K6VmCtye3X6+fpCSxgLJZkw7L7IIx5Atc7Zedf7Y/a7xyjc9yu9X19bvll5/o9gfHvgMoaMNYP4ZKI7dYzt5K5t7na99rkou278TouS+XvfheUDDL9M/aQ90cOANv3ImN7uMiPgWvdIzbRd4ju37sImeo8Mz5QCXTdQklEpzJHVAd6ED0Szh6K6Pen8aqoskRe6Y/Yvwu0YKeRqJVeS5+7M6Ju5Sytw52CwVP52RqfuV6W7VsGwZXMJdJ8KJ8trC+u2ULVSUZFS/PNbL50qLo3U3KciDNl+0eDItI+ulbswJzJxlZY5J/Zi+u5Z7dj7Y6oxiA6SRkZMyL6MvzVEhg0ZW5tuKeMUdKwoq1G/tKzTM1KA6KWVnsnyizVWnClzofcP3QQRsamVY5Yv7OEzNouei+zjnunDEZCtHTltc36QbQcx/S/a59WPtL2MOsTNEhkzppUJCJaDh4ZWwoEkblY42uqqpPQ13eopMGZ/hlFoSkcL0PoUvBrn+wByyhmLwDuFgM7yEW6k1nPy9dLG6kvgg7/87K5ambXmhUhNXNNiVsvnklttYPGOIDo+FHbp1LV3ep8RfYSsfK91q5aMtLsV4KLNEet9IjORxsrg11+W3nPqCqP2q8ArU5s5Qfvt1kYavmClNZ6Gyil+JF6E+pMO1QhCi+NrJBiNcWv1uoRG4O/sPYpE4x3l3a8OWp8ULmHYfvfcYKOIPrbLMx0obvGdPe6pAeEOCOHJdo/YktrHzlIaKA4FUijNljz1ATOyczQgpSFXKjcWWWy7CyRe4E0anMLF2m/zaKVS6o11yju6KwW7nrAdkFTMtELs9UWC5GSn9aetcdIVqk9r5zDHf6ZfTcN6PwZ/tcNNGCF9ynyb7NIaZEGrxxiXUKgmyXZ1DaNcRmKlje663pV9cJQJ519vUtDpH+GTNASo/Ud6xKfpVDX9ieFBuPeq8t3Je6oZJFSe2RfI5fr/yFSZkGJgnXR5fVdFZJ0KfsUnkcj9ms7S5Wh7TRknVYiv0z/6lwsnM5WKkFOCy6eL0Seo8hkOJmx2UqWQcidF/Yad0g2MhWKDMIcgpK5Vd/2LjYtpVWNtBKhW3NhwHLMKqHfAYz1WtdBa2P1ryIzLnO86jpm68uVc8YGq76cUcJR/9M+rwIyMi9rD+l74pG5NXmLtJg1MytCauNLfVdir16oeAo964BIP6lttb/WLgtGIGUGYlZ5zSsDdaly1I4mpphjIPvCUtaVfkz/kzJ6VNBmEH5vj8ytQx+dcHVTkMiJjFlxdrTtDsfV3q06FlMxVG1V96qSHXkBHFV2WXSWFar9mIIhO4eTttYyLmPscgDQyNxyWq0dE5GDkSGwdyx/fFecIDW2je+Kd1+7zsyVbm/+p6HBYDD4APwBgXqCC6HK2/cAAAAASUVORK5CYII=" alt="夜の牧場で、ババアを守りながらブロックを壊せ。" width="742" height="46"><img class="pixel-copy" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARUAAAAXCAYAAAAlUdtdAAADkUlEQVR4nO2aa27cMAyE7aD3v04O1UNs/tSBSvApDiVlww8osLGttzQaUb1ffz+vpmkaFB+7K9A0zXvRotI0DZQWlaZpoLSoNE0D5XRRef37R5+h8loNqi3esl7K36eQqdOJ7fn1/NldAQZuojzPbuWbm3m2A6lu3gUwu1DG9mt5SO9Q/ecZG05cPWNL5wFN+9Pw1p1rtzdNNF0aKipaRbh31gKwJhPX2HEB0t9edi4qTkCoY+DeVSxq7zgh0drhEZxTBAIxLtJ6oiI6U0a0fp61B2GVU5EmtbTzSL/vyxaq04i4FJrOgyWSK3csrZ238HsmfaYe0byrnNCTr+bMvc81tDJK5gNSVLwV5Cb72EBrEXo6lnM41t8orOPPCusenayVLg2R3nKs1UcgdP6zDpzm4cHauOGscCrSTmlNwEgnnGKZH7i2zS64qBBwxwnNhqOR2j6iHYMi/aSJECW6iOnmIwnLrOBoabgxos8i5WrOEL52dt/+WLYzc2OxI54wljsytoO2q+JWhk5EbkJW9Uvmdk5K78mzqj1cH9IyvfXL3nShxq10E0Y6FWt3WmVPrUlZHSitwiuSEVdX5VS833B9b+2q1HXd1//jXwEy78h884611/Us4cQr5Qdr8i87I07gCZ5WOKmdO7qWP3f8iQRruQC9R4gqyQbALUGQNukx3Wnz/rqutYHa7NWZ9lurR3VwkiI5IXS+HNpEQwQHPXgXyepxQWE5conIJmjd/kREejlUVDzqV2EFtTIytzXWLdKKANbYpx5RRJY3opWNnKTewCki/eqj66ygUCJCpMVt0MF/7n24jZpTQVl02jFWnrMqrjkUuktrEX0r2u8BebRBLJjITRSi/Rrcju0ta1f8CyUmM8ze3kViWyPpdW8dfyo609qJPJ1muRdLaTVhsUTHQhuQ6pgKh+VatCvoncLqdc3PjUg2kI1crBlmjs/eOs26mlCbOVGRBifTmZE8PUFZbVF4rVulsEhEjj8osZkJaCPaH2mrNQ+q4lQRVrkT7cgzI9TLY1eaU5m1T9nvuY6TjjLjO+12QCvLCmxG23haRN4rXpJjQU6+yoX51BVRRkXbUWQ3++rvj75SpmjBW+m7aL7ZvJ40EaHL7iQREfPejEXrgE4bTV8hAChxqkgXyTcqkLPB329OFhW0U1odXPOWPeOwrO+lGJUnbZbsmMwK+W9hRf+k+nP3f9NvmubN+AJBEjTvEentrwAAAABJRU5ErkJggg==" alt="UFO襲来、猫回復、訴訟エンドあり。" width="554" height="46"></p>
+    <div class="title-buttons">
+      <button id="titleStart" class="primary">GAME START</button>
+      <button id="titleRanking" class="secondary">ランキングを見る</button>
+    </div>
+  </div>
+</section>
+
+<main id="gameWrap" hidden>
+  <div class="cabinet">
+    <div class="marquee">
+      <h1>ババアブロック崩し</h1>
+      <p>崩せ、守れ、訴えられるな。</p>
+    </div>
+    <div class="arcade-sub"><span>PLAYER 1</span><span>GRANDMA DEFENSE SYSTEM</span><span>CREDIT 00</span></div>
+    <div class="screen-shell">
+      <div class="screen-header"><span class="live">● LIVE</span><span>OLD LADY PROTECTION MATCH</span><span>INSERT COIN ? → すぐ遊べる</span></div>
+      <canvas id="c" width="640" height="700"></canvas>
+      <div class="screen-glass"></div>
+    </div>
+    <div class="play-toolbar" hidden><button id="quickPause" type="button">Ⅱ 一時停止・設定</button></div>
+    <div class="panel">
+      <div class="controls">
+        <label>操作感度 <input id="sens" type="range" min="0.4" max="2" step="0.1" value="1"> <output id="sv">1.0</output></label>
+        <label>効果音 <input id="sfxvol" type="range" min="0" max="100" value="65"> <output id="sfxval">65%</output></label>
+        <button id="muteSfx" type="button">効果音 ON</button>
+        <button id="start">ゲーム開始 / 再挑戦</button>
+        <button id="pause">一時停止</button>
+      </div>
+      <div class="footer-note">← → / マウス / 指で操作・クリックまたはスペースで発射　｜　浮遊中は上下キー・縦スライド対応</div>
+    </div>
+  </div>
+
+  <div class="legend-grid">
+    <div class="item-card"><span class="badge cat">猫</span><strong>いやし猫</strong><small>被弾回数を1回回復</small></div>
+    <div class="item-card"><span class="badge multi">3球</span><strong>分裂ボール</strong><small>一定時間ボールが3個に増える</small></div>
+    <div class="item-card"><span class="badge wide">伸</span><strong>ワイドバー</strong><small>操作バーがしばらく長くなる</small></div>
+    <div class="item-card"><span class="badge short">縮</span><strong>ショートバー</strong><small>操作バーがしばらく短くなる</small></div>
+    <div class="item-card"><span class="badge fly">浮</span><strong>浮遊操作</strong><small>バーを上下にも動かせる</small></div>
+  </div>
+
+  <div id="over" hidden>
+    <strong id="result"></strong>
+    <div><button id="register">ランキング登録</button><button id="retry">再挑戦</button><button id="home">タイトルに戻る</button></div>
+    <div id="entry" hidden><input id="player" maxlength="16" placeholder="プレイヤー名"><button id="save">登録する</button><p id="notice"></p></div>
+  </div>
+
+  <button id="showrank">ランキングを見る</button>
+</main>
+  <section id="ranking" hidden><h2 id="ranktitle">端末内ランキング</h2><ol id="scores"></ol><button id="closeRank">閉じる</button></section>
+<script>
+const c=document.querySelector('canvas'),g=c.getContext('2d'),W=640,H=700;
+let sensitivity=Number(localStorage.getItem("babaa-sensitivity")||1),pyPad=650,pw=110,widthTimer=0,widthMode=0,fly=0,lastPointer=null,particles=[],combo=0,registered=false;
+let stage=1,score=0,hits=0,life=3,pad=320,blocks=[],balls=[],items=[],old={x:320,y:0,d:1},ufo=null,spawn=0,cat=0,multi=0,state='title',msg='',flash=0,keys={},last=0,ac;
+let ending='',endingAt=0,healFlash=0,explosion=null;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const SFX_NAMES=['launch','bounce','break','hurt','cat','heal','item','baditem','warning','metal','explode','court','abduct','clear','lose','start'];
+let sfxVolume=Number(localStorage.getItem('babaa-sfx-volume')??65)/100,sfxMuted=localStorage.getItem('babaa-sfx-muted')==='1';
+const sfxBuffers={},sfxLoading={};
+function sound(name){if(sfxMuted||!sfxVolume)return;try{ac ||= new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const play=buf=>{if(sfxMuted||!sfxVolume)return;let node=ac.createBufferSource(),gain=ac.createGain();node.buffer=buf;gain.gain.value=sfxVolume*.55;node.connect(gain);gain.connect(ac.destination);node.start()};if(sfxBuffers[name])play(sfxBuffers[name]);else{let pending=sfxLoading[name];if(!pending){pending=fetch('assets/sfx/'+name+'.wav').then(r=>{if(!r.ok)throw Error();return r.arrayBuffer()}).then(b=>ac.decodeAudioData(b)).then(b=>(sfxBuffers[name]=b));sfxLoading[name]=pending;}pending.then(play).catch(()=>{delete sfxLoading[name]})}}catch(e){}}
+function preloadSfx(){try{ac ||= new (window.AudioContext||window.webkitAudioContext)();ac.resume().catch(()=>{});for(const n of SFX_NAMES){if(!sfxLoading[n]&&!sfxBuffers[n]){sfxLoading[n]=fetch('assets/sfx/'+n+'.wav').then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).then(b=>(sfxBuffers[n]=b));sfxLoading[n].catch(()=>{delete sfxLoading[n]})}}}catch(e){}}
+function requestGameFullscreen(){const el=document.documentElement;if(document.fullscreenElement||!el.requestFullscreen) return; if(window.innerWidth<900){el.requestFullscreen().catch(()=>{})}}
+function enterPlayLayout(){document.body.classList.remove('menu-open');document.querySelector('.play-toolbar').hidden=false;document.body.classList.add('playing');document.getElementById('gameWrap').hidden=false;document.getElementById('ranking').hidden=true;document.getElementById('titleScreen').hidden=true;window.scrollTo(0,0)}
+function showTitleScreen(){document.body.classList.remove('menu-open');document.querySelector('.play-toolbar').hidden=true;document.body.classList.remove('playing');document.getElementById('gameWrap').hidden=true;if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});window.scrollTo(0,0);document.getElementById('titleScreen').hidden=false;document.getElementById('over').hidden=true;document.getElementById('ranking').hidden=true;state='title';msg='';blocks=[];balls=[];items=[];ufo=null;stage=1;score=hits=0;life=3}
+function startNewGame(){document.getElementById('pause').textContent='一時停止';lastPointer=null;keys={};document.getElementById('over').hidden=true;stage=1;score=hits=0;life=3;setup();enterPlayLayout();preloadSfx();sound('start');requestGameFullscreen()}
+function ball(x=pad,y=630,vx=0,vy=0){return{x,y,vx,vy,r:8,lock:0}}
+function setup(){ending='';explosion=null;healFlash=0;blocks=[];items=[];balls=[ball()];ufo=null;cat=multi=0;pyPad=650;pw=110;widthTimer=widthMode=fly=0;combo=0;spawn=18;old={x:320,y:186,d:1};resetCow();let rows=Math.min(6,3+Math.floor((stage-1)/2));for(let r=0;r<rows;r++)for(let k=0;k<9;k++)blocks.push({x:28+k*65,y:213+r*29,w:61,h:25,r});state='ready';msg='ステージ '+stage+'　発射せよ！'}
+function launch(){if(state==='ready'){let b=balls[0];b.x=pad;b.y=pyPad-20;b.vx=130;b.vy=-Math.min(420,300+stage*15);state='play';sound('launch')}}
+function end(s){document.body.classList.remove('menu-open');ending=s.includes('訴え')?'court':s.includes('宇宙')?'abduct':'empty';state='over';msg=s;registered=false;document.getElementById('over').hidden=false;document.getElementById('entry').hidden=true;document.getElementById('register').disabled=false;document.getElementById('result').textContent=s+' ／ 得点 '+score+' ／ STAGE '+stage;sound(ending==='court'?'court':'lose')}
+function next(){stage++;score+=500;setup();sound('clear')}
+function hitrect(b,o){return b.x+b.r>o.x&&b.x-b.r<o.x+o.w&&b.y+b.r>o.y&&b.y-b.r<o.y+o.h}
+function bounce(b,o,px,py){if(py+b.r<=o.y||py-b.r>=o.y+o.h)b.vy*=-1;else if(px+b.r<=o.x||px-b.r>=o.x+o.w)b.vx*=-1;else b.vy*=-1;b.x=px;b.y=py}
+function supportBlocksAt(x){return blocks.filter(o=>x+14>o.x&&x-14<o.x+o.w)}
+function updateOldLady(dt){const speed=Math.min(100,43+stage*5);let ahead=old.x+old.d*18;let supportNow=supportBlocksAt(old.x);let supportAhead=supportBlocksAt(ahead);if(supportNow.length&&!supportAhead.length){old.d*=-1;ahead=old.x+old.d*18;supportAhead=supportBlocksAt(ahead)}old.x+=old.d*speed*dt;if(old.x<42||old.x>598){old.d*=-1;old.x=Math.max(42,Math.min(598,old.x))}let support=supportBlocksAt(old.x);if(!support.length&&blocks.length){const nearest=blocks.reduce((best,o)=>{const cx=o.x+o.w/2;return Math.abs(cx-old.x)<Math.abs(best.x+best.w/2-old.x)?o:best},blocks[0]);old.d=(nearest.x+nearest.w/2)>=old.x?1:-1;old.x+=old.d*speed*dt*.9;support=supportBlocksAt(old.x)}if(support.length){const top=Math.min(...support.map(o=>o.y))-27;old.y+=(top-old.y)*Math.min(1,dt*12)}spawn-=dt;if(spawn<=0&&blocks.length>3){let hp=Math.min(10,1+Math.floor(stage/2));ufo={x:old.x,y:110,hp,max:hp,t:Math.max(14,25-stage),total:Math.max(14,25-stage)};sound('warning')}}
+function update(dt){if(keys.ArrowLeft||keys.a)pad-=420*sensitivity*dt;if(keys.ArrowRight||keys.d)pad+=420*sensitivity*dt;pad=Math.max(pw/2,Math.min(W-pw/2,pad));if(state==='play'){if(widthTimer>0){widthTimer-=dt;if(widthTimer<=0){pw=110;widthMode=0}}if(fly>0){fly-=dt;if(keys.ArrowUp||keys.w)pyPad-=340*sensitivity*dt;if(keys.ArrowDown||keys.s)pyPad+=340*sensitivity*dt;pyPad=Math.max(470,Math.min(650,pyPad))}else pyPad=650;}if(state==='ready'){balls[0].x=pad;balls[0].y=pyPad-20;return}if(state!=='play')return;flash=Math.max(0,flash-dt);cat=Math.max(0,cat-dt);if(multi>0){multi-=dt;if(multi<=0&&balls.length>1)balls=balls.slice(0,1)}if(!blocks.length&&!ufo){old.y+=240*dt;if(old.y>710)next();return}if(!ufo)updateOldLady(dt);else{ufo.x+=(old.x-ufo.x)*dt*2;ufo.t-=dt;old.y+=(ufo.y+35-old.y)*dt*(ufo.t<4?1.3:.035);if(ufo.t<=0){state='abduct';endingAt=performance.now();sound('abduct');return}}for(let b of [...balls]){let px=b.x,py=b.y;b.lock=Math.max(0,b.lock-dt);b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.x<b.r){b.x=b.r;b.vx=Math.abs(b.vx)}if(b.x>W-b.r){b.x=W-b.r;b.vx=-Math.abs(b.vx)}if(b.y<75+b.r){b.y=75+b.r;b.vy=Math.abs(b.vy)}if(b.vy>0&&py+b.r<=pyPad+5&&hitrect(b,{x:pad-pw/2,y:pyPad,w:pw,h:15})){let a=(b.x-pad)/(pw/2);b.vx=a*300;b.vy=-Math.sqrt(Math.max(300**2-b.vx**2,160**2));b.y=pyPad-9;combo=0;sound('bounce')}if(ufo&&hitrect(b,{x:ufo.x-49,y:ufo.y-16,w:98,h:32})){bounce(b,{x:ufo.x-49,y:ufo.y-16,w:98,h:32},px,py);ufo.hp--;score+=40;sound('metal');if(ufo.hp<=0){explosion={x:ufo.x,y:ufo.y,t:performance.now()};ufo=null;spawn=22;score+=250;old.y=150;sound('explode')}}if(b.lock===0&&hitrect(b,{x:old.x-17,y:old.y-27,w:34,h:54})){b.lock=.65;if(cat>0){hits=Math.max(0,hits-1);healFlash=performance.now()+550;sound('heal');msg='猫に癒された！'}else{hits++;flash=.45;sound('hurt');msg='慰謝料請求まであと '+(3-hits)+' 回';if(hits>=3){end('訴えられた！ 慰謝料確定');return}}b.vy=-b.vy}for(let i=0;i<blocks.length;i++){let o=blocks[i];if(hitrect(b,o)){bounce(b,o,px,py);blocks.splice(i,1);combo++;score+=10+Math.min(20,(combo-1)*2);for(let j=0;j<8;j++)particles.push({x:o.x+30,y:o.y+12,vx:rnd(-100,100),vy:rnd(-120,30),t:.45});sound('break');if(Math.random()<.24)items.push({x:o.x+30,y:o.y,type:['cat','multi','wide','short','fly'][Math.floor(Math.random()*5)],pulse:rnd(0,6.28)});break}}if(b.y>H+20)balls.splice(balls.indexOf(b),1)}for(let i=items.length-1;i>=0;i--){let o=items[i];o.y+=135*dt;o.pulse=(o.pulse||0)+dt*7;if(o.y>pyPad-18&&o.y<pyPad+22&&Math.abs(o.x-pad)<pw/2+17){if(o.type==='cat'){cat=12;sound('cat')}else if(o.type==='wide'||o.type==='short'){widthMode=o.type==='wide'?1:-1;pw=widthMode===1?170:65;widthTimer=14;sound(o.type==='short'?'baditem':'item')}else if(o.type==='fly'){fly=12;sound('item')}else{multi=15;let b=balls[0]||ball(pad,630,120,-300);while(balls.length<3)balls.push(ball(b.x,b.y,rnd(-230,230),-Math.max(230,Math.abs(b.vy))));sound('item')}items.splice(i,1)}else if(o.y>H)items.splice(i,1)}if(!balls.length&&(blocks.length||ufo)){life--;if(life<=0){sound('lose');end('ボール切れ！')}else{balls=[ball()];state='ready';msg='残り '+life+' 球　再発射'}}}
+function text(t,x,y,size=22,color='#fff2ce'){g.fillStyle=color;g.font='bold '+size+'px system-ui';g.textAlign='center';g.fillText(t,x,y)}
+function cover(n,x,y,w,h){let im=ART[n];if(!im||!im.complete||!im.naturalWidth)return false;let z=Math.max(w/im.naturalWidth,h/im.naturalHeight),a=w/z,b=h/z;g.drawImage(im,(im.naturalWidth-a)/2,(im.naturalHeight-b)/2,a,b,x,y,w,h);return true}
+const ART={}; for(const name of ['cowlift','paddle','walk2','stone','short','hurt','abduct3','iron','walk3','ufodamage','shortitem','red','ufo','bonus','beam','ufoactive','abduct1','abduct0','walk0','hay','farm','walk1','cat','wood','abduct2','multi','wideitem','fall','crack','wide','heavy','cowwalk','heal','cow','fly','cowfear','ball','idle','court','ufoexplode']){let img=new Image();img.src='assets/'+name+'.webp';ART[name]=img;}
+function sprite(n,x,y,w,h){let im=ART[n];if(im&&im.complete&&im.naturalWidth){g.drawImage(im,x,y,w,h);return true}return false}
+function fit(n,x,y,w,h){let im=ART[n];if(!im||!im.complete||!im.naturalWidth)return false;let z=Math.min(w/im.naturalWidth,h/im.naturalHeight),a=im.naturalWidth*z,b=im.naturalHeight*z;g.drawImage(im,x+(w-a)/2,y+h-b,a,b);return true}
+// Decorative cow: walks in the background for atmosphere.
+let cowX=120,cowDir=1,cowWait=1.4,cowStep=0,cowGaze=0,cowSpeed=11;
+function resetCow(){cowX=120;cowDir=1;cowWait=1.4;cowStep=0;cowGaze=0;cowSpeed=10+rnd(0,3)}
+function updateCow(dt){
+ if(state!=='play'&&state!=='ready')return;
+ if(cowWait>0){cowWait-=dt;cowGaze+=dt;return;}
+ cowX+=cowDir*cowSpeed*dt;
+ cowStep+=dt;
+ cowGaze+=dt;
+ if(cowX>=528||cowX<=108){
+   cowX=Math.max(108,Math.min(528,cowX));
+   cowDir*=-1;
+   cowWait=.8+rnd(.3,1.5);
+   cowSpeed=10+rnd(0,3);
+ }
+ if(Math.random()<dt*0.10){cowWait=.9+rnd(.2,1.3);}
+}
+function drawCow(){
+ const depthScale=0.58;
+ const y=516 + Math.sin(cowX/120)*5;
+ const moving=cowWait<=0;
+ const bob = moving ? Math.sin(cowStep*8)*0.9 : 0;
+ g.save();
+ g.translate(cowX,y);
+ g.scale(depthScale*cowDir, depthScale);
+ g.globalAlpha=.92;
+ g.fillStyle='#0004';
+ g.beginPath();g.ellipse(0,18,44,8,0,0,Math.PI*2);g.fill();
+ g.translate(0,bob);
+ if(!moving && Math.sin(cowGaze*2.2)>0){g.rotate(0.02*Math.sin(cowGaze*3.1));}
+ fit(moving&&Math.floor(cowStep*3)%2===0?'cowwalk':'cow',-62,-78,124,76);
+ g.restore();
+}
+function drawItem(o){const label={cat:'回復',multi:'3球',wide:'伸',short:'縮',fly:'浮'}[o.type];const color={cat:'#ffc4d7',multi:'#fff09b',wide:'#98ddff',short:'#ff9c9c',fly:'#b4ffb0'}[o.type];g.save();g.translate(o.x,o.y);let s=1+Math.sin(o.pulse||0)*0.05;g.scale(s,s);g.fillStyle=color+'dd';g.beginPath();g.arc(0,0,20,0,7);g.fill();g.strokeStyle='#fff8';g.lineWidth=2;g.beginPath();g.arc(0,0,22,0,7);g.stroke();const n={cat:'cat',multi:'multi',wide:'wideitem',short:'shortitem',fly:'fly'}[o.type];fit(n,-16,-16,32,28);g.fillStyle='#091114dd';g.fillRect(-18,14,36,14);g.strokeStyle='#fff7';g.strokeRect(-18,14,36,14);g.fillStyle='#fff7da';g.font='bold 10px system-ui';g.textAlign='center';g.fillText(label,0,24);g.restore()}
+function drawCatBall(x,y,r){g.save();g.translate(x,y);g.strokeStyle='#7a5531';g.lineWidth=3;g.beginPath();g.moveTo(-r*0.2,r*0.7);g.quadraticCurveTo(-r*1.6,r*1.0,-r*1.2,-r*0.2);g.stroke();g.fillStyle='#b18b63';g.beginPath();g.ellipse(0,r*0.6,r*0.95,r*0.7,0,0,7);g.fill();g.fillStyle='#d1b08e';g.beginPath();g.ellipse(0,r*0.55,r*0.55,r*0.45,0,0,7);g.fill();if(!sprite('cat',-r*1.15,-r*1.05,r*2.3,r*2.1)){g.fillStyle='#d7b188';g.beginPath();g.arc(0,0,r,0,7);g.fill()}g.fillStyle='#8c6a47';g.beginPath();g.moveTo(-r*0.55,-r*0.65);g.lineTo(-r*0.2,-r*1.1);g.lineTo(0,-r*0.55);g.fill();g.beginPath();g.moveTo(r*0.55,-r*0.65);g.lineTo(r*0.2,-r*1.1);g.lineTo(0,-r*0.55);g.fill();g.restore()}
+function draw(){if(!cover('farm',0,0,W,H)){g.fillStyle='#0a1114';g.fillRect(0,0,W,H)}g.fillStyle='#08121830';g.fillRect(0,0,W,H);if(state==='abduct'){let t=(performance.now()-endingAt)/1000;let frame=Math.min(3,Math.floor(t/.7));g.fillStyle='#0005';g.fillRect(0,0,W,H);fit('abduct'+frame,75,85,490,480);text('ABDUCTION',320,48,29,'#b4ffc4');text('ババアと牛が連れ去られていく…',320,610,22);if(t>=3.1)end('宇宙へ連れ去られた！');return}if(state==='over'){if(ending==='court'){cover('court',0,0,W,440);g.fillStyle='#17130fee';g.fillRect(0,440,W,260)}else if(ending==='abduct'){fit('abduct3',70,15,500,430);g.fillStyle='#101a19e8';g.fillRect(0,440,W,260)}else{g.fillStyle='#101a19d9';g.fillRect(0,380,W,320)}text('GAME OVER',320,485,38,'#eac18a');text(msg,320,535,26);text('SCORE  '+score+'   /   STAGE  '+stage,320,585,23);text('下のメニューから選択',320,635,17);return}g.fillStyle='#051017e8';g.fillRect(0,0,W,78);text('面 '+stage+'   得点 '+score+'   残球 '+life,320,30,21);text('被弾 '+ '●'.repeat(hits)+'○'.repeat(3-hits)+'   '+(cat>0?'猫 '+Math.ceil(cat)+'秒':'')+'  '+(multi>0?'×3 '+Math.ceil(multi)+'秒':''),320,58,17,'#ffc278');for(let o of blocks){let n=['wood','red','iron','hay','stone','heavy'][o.r%6];g.fillStyle='#0006';g.fillRect(o.x+3,o.y+4,o.w,o.h);if(!sprite(n,o.x,o.y,o.w,o.h)){g.fillStyle='#b58b61';g.fillRect(o.x,o.y,o.w,o.h)}}if(state!=='title'){let n=flash>0?'hurt':healFlash>performance.now()?'heal':!blocks.length?'fall':state==='ready'?'idle':'walk'+Math.floor(performance.now()/160)%4;g.save();g.translate(old.x,old.y);if(old.d<0)g.scale(-1,1);fit(n,-22,-39,44,66);g.restore();drawCow()}if(ufo){let bh=Math.max(20,old.y-ufo.y);g.save();g.globalAlpha=.65;sprite('beam',ufo.x-52,ufo.y+4,104,bh+25);g.restore();sprite(ufo.hp<=ufo.max/2?'ufodamage':'ufo',ufo.x-49,ufo.y-25,98,49);text('UFO HP '+ufo.hp+'/'+ufo.max+'  '+Math.ceil(ufo.t)+'秒',ufo.x,ufo.y-35,15,'#aaffce')}if(explosion){let t=(performance.now()-explosion.t)/700;if(t<1){g.save();g.globalAlpha=1-t;fit('ufoexplode',explosion.x-75,explosion.y-55,150,110);g.restore()}else explosion=null}for(let o of items)drawItem(o);let pn=widthMode===1?'wide':widthMode===-1?'short':'paddle';if(!sprite(pn,pad-pw/2,pyPad,pw,15)){g.fillStyle='#cead78';g.fillRect(pad-pw/2,pyPad,pw,15)}text((widthTimer>0?(widthMode===1?'延長 ':'短縮 ')+Math.ceil(widthTimer)+'秒 ':'')+(fly>0?'浮遊 '+Math.ceil(fly)+'秒':''),320,90,14);for(let q of particles){g.globalAlpha=Math.max(0,q.t/.45);g.fillStyle='#dfbf8c';g.fillRect(q.x,q.y,4,4)}g.globalAlpha=1;if(combo>=3)text(combo+' COMBO',320,610,20,'#ffe5a0');for(let b of balls){if(cat>0)drawCatBall(b.x,b.y,b.r*1.15);else if(!sprite('ball',b.x-b.r,b.y-b.r,b.r*2,b.r*2)){g.fillStyle='#fff4c9';g.beginPath();g.arc(b.x,b.y,b.r,0,7);g.fill()}}if(state!=='play'){g.fillStyle='#071116ea';g.fillRect(28,300,584,132);text(state==='title'?'ババアを守れ！':state==='paused'?'一時停止':msg,320,350,27,'#ffcf65');text(state==='title'?'タイトルでゲーム開始':state==='paused'?'一時停止ボタンで再開':'タップ / スペースで発射',320,395,18)}}
+function loop(t){let dt=Math.min(.04,(t-last)/1000||0);last=t;updateCow(dt);for(let i=0;i<4;i++)update(dt/4);if(state==='play'){for(let q of particles){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=260*dt;q.t-=dt}particles=particles.filter(q=>q.t>0)}draw();requestAnimationFrame(loop)}
+function move(e){if(state!=='ready'&&state!=='play')return;let r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;if(lastPointer){pad+=(x-lastPointer.x)*sensitivity;if(fly>0)pyPad=Math.max(470,Math.min(650,pyPad+(y-lastPointer.y)*sensitivity))}else pad=x;lastPointer={x,y};pad=Math.max(pw/2,Math.min(W-pw/2,pad))}
+c.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.buttons)move(e)});
+c.addEventListener('pointerdown',e=>{lastPointer=null;move(e);c.setPointerCapture(e.pointerId);launch()});c.addEventListener('pointerup',()=>lastPointer=null);c.addEventListener('pointercancel',()=>lastPointer=null);c.addEventListener('pointerleave',()=>lastPointer=null);
+window.addEventListener('keydown',e=>{keys[e.key]=true;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(e.key))e.preventDefault();if(e.key===' ')launch()});window.addEventListener('keyup',e=>keys[e.key]=false);
+document.getElementById('start').onclick=startNewGame;document.getElementById('titleStart').onclick=startNewGame;let resumeState='ready';function togglePause(){if(state==='paused'){state=resumeState;document.body.classList.remove('menu-open');document.getElementById('pause').textContent='一時停止';lastPointer=null;}else if(state==='play'||state==='ready'){resumeState=state;state='paused';keys={};lastPointer=null;document.body.classList.add('menu-open');document.getElementById('pause').textContent='ゲーム再開';}}document.getElementById('pause').onclick=togglePause;document.getElementById('quickPause').onclick=togglePause;requestAnimationFrame(loop);
+const RANK_URL='',RANK_PUBLIC_KEY='';const online=Boolean(RANK_URL&&RANK_PUBLIC_KEY);const rankHeaders=()=>({apikey:RANK_PUBLIC_KEY,Authorization:'Bearer '+RANK_PUBLIC_KEY,'Content-Type':'application/json'});const $=x=>document.querySelector(x);if(online)$('#ranktitle').textContent='全国オンラインランキング';$('#sens').value=sensitivity;$('#sv').value=sensitivity.toFixed(1);$('#sens').oninput=e=>{sensitivity=Number(e.target.value);$('#sv').value=sensitivity.toFixed(1);localStorage.setItem('babaa-sensitivity',sensitivity)};$('#retry').onclick=()=>startNewGame();$('#home').onclick=()=>showTitleScreen();$('#register').onclick=()=>{$('#entry').hidden=false;$('#notice').textContent=online?'全国ランキングに登録します':'この端末に保存します';$('#player').focus()};function ranks(){try{return JSON.parse(localStorage.getItem('babaa-ranks')||'[]')}catch{return []}}async function renderRanks(){document.getElementById('scores').replaceChildren();document.getElementById('ranking').hidden=false;let data=ranks();if(online){try{let res=await fetch(RANK_URL+'/rest/v1/babaa_scores?select=name,score,stage&order=score.desc,stage.desc&limit=50',{headers:rankHeaders()});if(!res.ok)throw Error();data=await res.json()}catch{document.getElementById('scores').textContent='ランキングの取得に失敗しました。';return}}for(let r of data){let li=document.createElement('li');li.textContent=r.name+' — '+r.score+' 点 / STAGE '+r.stage;document.getElementById('scores').append(li)}document.getElementById('ranking').hidden=false}
+$('#save').onclick=async()=>{if(state!=='over'||registered)return;let name=$('#player').value.trim();if(!name){$('#notice').textContent='名前を入力してください';return}if(online){$('#save').disabled=true;try{let res=await fetch(RANK_URL+'/rest/v1/babaa_scores',{method:'POST',headers:rankHeaders(),body:JSON.stringify({name,score,stage})});if(!res.ok)throw Error();registered=true;$('#entry').hidden=true;$('#register').disabled=true;renderRanks()}catch{$('#notice').textContent='登録に失敗しました。再試行してください。'}finally{$('#save').disabled=false}return}let a=ranks();a.push({name,score,stage,date:new Date().toISOString()});a.sort((a,b)=>b.score-a.score||b.stage-a.stage);localStorage.setItem('babaa-ranks',JSON.stringify(a.slice(0,50)));registered=true;$('#entry').hidden=true;$('#register').disabled=true;renderRanks()};
+$('#showrank').onclick=renderRanks;$('#titleRanking').onclick=renderRanks;$('#closeRank').onclick=()=>$('#ranking').hidden=true;
+const sv=document.getElementById('sfxvol'),svo=document.getElementById('sfxval'),sm=document.getElementById('muteSfx');sv.value=Math.round(sfxVolume*100);svo.value=sv.value+'%';function syncSfxUI(){svo.value=Math.round(sfxVolume*100)+'%';sm.textContent=sfxMuted?'効果音 OFF':'効果音 ON'}syncSfxUI();sv.oninput=e=>{sfxVolume=Number(e.target.value)/100;localStorage.setItem('babaa-sfx-volume',String(Math.round(sfxVolume*100)));syncSfxUI();preloadSfx()};sm.onclick=()=>{sfxMuted=!sfxMuted;localStorage.setItem('babaa-sfx-muted',sfxMuted?'1':'0');syncSfxUI();if(!sfxMuted)preloadSfx()};
+showTitleScreen();
+</script>
+</body></html>
