@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>ババアブロック崩し</title><!-- v0.6.3 -->
+<title>ババアブロック崩し</title><!-- v0.6.4 -->
 <style>
 *{box-sizing:border-box}
 :root{--gold:#f0c86a;--red:#8f231d;--red2:#d24d31;--dark:#081013;--teal:#0e2830;--teal2:#123c46;--ink:#05080a}
@@ -17,28 +17,25 @@ input{accent-color:#ffcf65}
 [hidden]{display:none!important}
 
 /* title screen */
-.title-screen{position:relative;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:18px;background:
-linear-gradient(180deg,#000a,#0006),
-url('assets/farm.webp') center/cover no-repeat;overflow:hidden}
-.title-screen:before{content:"";position:absolute;inset:0;background:
-radial-gradient(circle at 50% 20%,#ffffff10 0 8%,transparent 26%),
-linear-gradient(135deg,transparent 0 40%,#f1c44a12 40% 42%,transparent 42% 100%),
-linear-gradient(45deg,transparent 0 60%,#7d36ff10 60% 62%,transparent 62% 100%);
-pointer-events:none;mix-blend-mode:screen}
-.poster{position:relative;z-index:1;width:min(100%,440px);padding:20px 18px 24px;border-radius:26px;background:linear-gradient(180deg,#0b0f12f2 0,#140909e8 100%);border:3px solid #f0c86a;box-shadow:0 24px 60px #000b, inset 0 0 0 2px #ffffff12}
-.poster-kicker{font-size:12px;letter-spacing:.14em;font-weight:800;color:#ffdb8d;margin-bottom:10px}
-.poster-title{margin:0;font-size:clamp(34px,10vw,64px);line-height:.98;color:var(--gold);text-shadow:0 3px 0 #5a3615,0 0 18px #ffdf8f7a;font-weight:900}
-.poster-sub{margin:10px 0 16px;font-size:15px;color:#fff5d3}
-.poster-machine{position:relative;margin:10px auto 18px;width:min(100%,310px);aspect-ratio:7/10;border-radius:24px;background:linear-gradient(180deg,#e8d8b6,#8e816a 35%,#1c1a18 36%,#111);transform:perspective(800px) rotateX(5deg);box-shadow:0 16px 24px #0008}
-.poster-machine:before{content:"";position:absolute;left:8%;right:8%;top:9%;height:10%;border-radius:12px;background:linear-gradient(180deg,#4cff98,#145c48);box-shadow:inset 0 0 10px #fff3}
-.poster-machine .poster-screen{position:absolute;left:9%;right:9%;top:20%;height:46%;border-radius:16px;background:url('assets/farm.webp') center/cover no-repeat;border:8px solid #111;box-shadow:inset 0 0 30px #000b}
-.poster-machine .poster-screen:after{content:"PRESS START";position:absolute;left:0;right:0;bottom:12%;font-weight:900;color:#ffdc87;text-shadow:0 0 10px #000;font-size:24px;letter-spacing:.08em}
-.poster-machine .poster-panel{position:absolute;left:10%;right:10%;bottom:7%;height:20%;border-radius:0 0 18px 18px;background:linear-gradient(180deg,#0e2130,#070c11);border-top:4px solid #3f3f45}
-.poster-machine .buttons{position:absolute;left:14%;right:14%;bottom:12%;display:flex;justify-content:space-between;align-items:center}
-.poster-machine .stick{width:36px;height:36px;border-radius:50%;background:#30d552;box-shadow:0 0 0 6px #102014}
-.poster-machine .btns{display:flex;gap:8px}.poster-machine .btns span{width:18px;height:18px;border-radius:50%;background:#f47488;display:block}
-.poster-copy{font-size:14px;line-height:1.5;color:#f7e9c0;margin:0 0 18px}
-.title-buttons{display:flex;flex-direction:column;gap:12px}.title-buttons .primary{font-size:20px;padding:15px 20px;border-radius:18px;background:linear-gradient(180deg,#ddb03c,#b27a1f);color:#281607;border-color:#ffecb2;box-shadow:0 5px 0 #6e4311}.title-buttons .secondary{background:linear-gradient(180deg,#1f3e44,#112126)}
+.title-screen{position:relative;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:18px;background:#050608;overflow:hidden}
+.title-screen:before{content:"";position:absolute;inset:0;background:url('assets/title_arcade.webp') center center/contain no-repeat;filter:drop-shadow(0 18px 24px rgba(0,0,0,.45));opacity:1}
+.title-screen:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0007 0,#0001 28%,#0008 100%),radial-gradient(circle at 50% 10%,#ffffff10,transparent 28%),radial-gradient(circle at 50% 120%,#000 0,#0000 40%);pointer-events:none}
+.poster{position:relative;z-index:1;width:min(100%,560px);padding:0;border:none;border-radius:28px;background:transparent;box-shadow:none;display:flex;flex-direction:column;justify-content:flex-end;min-height:min(88dvh,980px)}
+.poster-kicker{display:none}
+.poster-title{position:absolute;left:-9999px}
+.poster-sub{position:absolute;left:-9999px}
+.poster-machine{display:none}
+.poster-copy{margin:auto 0 18px;padding:16px 18px;border-radius:18px;background:linear-gradient(180deg,#00000090,#0c1016d8);backdrop-filter:blur(6px);font-size:15px;line-height:1.6;color:#fff2d2;box-shadow:0 10px 30px #0007}
+.title-buttons{display:flex;flex-direction:column;gap:12px;padding:0 4px 12px}
+.title-buttons .primary{font-size:22px;padding:16px 20px;border-radius:18px;background:linear-gradient(180deg,#f1c864,#c88b25);color:#231306;border-color:#ffeab6;box-shadow:0 6px 0 #6e4311}
+.title-buttons .secondary{background:linear-gradient(180deg,#1c3240,#0e1821)}
+@media (max-width:700px){
+  .title-screen{padding:10px}
+  .title-screen:before{background-size:cover;background-position:center top}
+  .poster{width:min(100%,420px);min-height:100dvh;padding-top:58dvh}
+  .poster-copy{font-size:13px;line-height:1.5;margin:0 0 14px;padding:12px 14px}
+  .title-buttons .primary{font-size:20px;padding:15px 18px}
+}
 
 /* regular cabinet */
 .cabinet{position:relative;margin:auto;max-width:860px;padding:16px 16px 22px;border-radius:26px;background:linear-gradient(180deg,#92251f 0,#591612 32%,#141414 33%,#0b0d0f 100%);border:5px solid #32130f;box-shadow:0 18px 40px #000a,inset 0 0 0 3px #d8913d,inset 0 0 0 8px #3b1210}
@@ -172,7 +169,7 @@ function enterPlayLayout(){document.body.classList.remove('menu-open');document.
 function showTitleScreen(){document.body.classList.remove('menu-open');document.querySelector('.play-toolbar').hidden=true;document.body.classList.remove('playing');document.getElementById('gameWrap').hidden=true;if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});window.scrollTo(0,0);document.getElementById('titleScreen').hidden=false;document.getElementById('over').hidden=true;document.getElementById('ranking').hidden=true;state='title';msg='';blocks=[];balls=[];items=[];ufo=null;stage=1;score=hits=0;life=3}
 function startNewGame(){document.getElementById('pause').textContent='一時停止';lastPointer=null;keys={};document.getElementById('over').hidden=true;stage=1;score=hits=0;life=3;setup();enterPlayLayout();preloadSfx();sound('start');requestGameFullscreen()}
 function ball(x=pad,y=630,vx=0,vy=0){return{x,y,vx,vy,r:8,lock:0}}
-function setup(){ending='';explosion=null;healFlash=0;blocks=[];items=[];balls=[ball()];ufo=null;cat=multi=0;pyPad=650;pw=110;widthTimer=widthMode=fly=0;combo=0;spawn=18;old={x:320,y:186,d:1};let rows=Math.min(6,3+Math.floor((stage-1)/2));for(let r=0;r<rows;r++)for(let k=0;k<9;k++)blocks.push({x:28+k*65,y:213+r*29,w:61,h:25,r});state='ready';msg='ステージ '+stage+'　発射せよ！'}
+function setup(){ending='';explosion=null;healFlash=0;blocks=[];items=[];balls=[ball()];ufo=null;cat=multi=0;pyPad=650;pw=110;widthTimer=widthMode=fly=0;combo=0;spawn=18;old={x:320,y:186,d:1};resetCow();let rows=Math.min(6,3+Math.floor((stage-1)/2));for(let r=0;r<rows;r++)for(let k=0;k<9;k++)blocks.push({x:28+k*65,y:213+r*29,w:61,h:25,r});state='ready';msg='ステージ '+stage+'　発射せよ！'}
 function launch(){if(state==='ready'){let b=balls[0];b.x=pad;b.y=pyPad-20;b.vx=130;b.vy=-Math.min(420,300+stage*15);state='play';sound('launch')}}
 function end(s){document.body.classList.remove('menu-open');ending=s.includes('訴え')?'court':s.includes('宇宙')?'abduct':'empty';state='over';msg=s;registered=false;document.getElementById('over').hidden=false;document.getElementById('entry').hidden=true;document.getElementById('register').disabled=false;document.getElementById('result').textContent=s+' ／ 得点 '+score+' ／ STAGE '+stage;sound(ending==='court'?'court':'lose')}
 function next(){stage++;score+=500;setup();sound('clear')}
@@ -186,19 +183,38 @@ function cover(n,x,y,w,h){let im=ART[n];if(!im||!im.complete||!im.naturalWidth)r
 const ART={}; for(const name of ['cowlift','paddle','walk2','stone','short','hurt','abduct3','iron','walk3','ufodamage','shortitem','red','ufo','bonus','beam','ufoactive','abduct1','abduct0','walk0','hay','farm','walk1','cat','wood','abduct2','multi','wideitem','fall','crack','wide','heavy','cowwalk','heal','cow','fly','cowfear','ball','idle','court','ufoexplode']){let img=new Image();img.src='assets/'+name+'.webp';ART[name]=img;}
 function sprite(n,x,y,w,h){let im=ART[n];if(im&&im.complete&&im.naturalWidth){g.drawImage(im,x,y,w,h);return true}return false}
 function fit(n,x,y,w,h){let im=ART[n];if(!im||!im.complete||!im.naturalWidth)return false;let z=Math.min(w/im.naturalWidth,h/im.naturalHeight),a=im.naturalWidth*z,b=im.naturalHeight*z;g.drawImage(im,x+(w-a)/2,y+h-b,a,b);return true}
-// Decorative cow: walks independently of collision and game objects.
-let cowX=78,cowDir=1,cowWait=0,cowStep=0;
+// Decorative cow: walks in the background for atmosphere.
+let cowX=120,cowDir=1,cowWait=1.4,cowStep=0,cowGaze=0,cowSpeed=11;
+function resetCow(){cowX=120;cowDir=1;cowWait=1.4;cowStep=0;cowGaze=0;cowSpeed=10+rnd(0,3)}
 function updateCow(dt){
  if(state!=='play'&&state!=='ready')return;
- if(cowWait>0){cowWait-=dt;return;}
- cowX+=cowDir*19*dt;cowStep+=dt;
- if(cowX>=565||cowX<=75){cowX=Math.max(75,Math.min(565,cowX));cowDir*=-1;cowWait=1.1;}
+ if(cowWait>0){cowWait-=dt;cowGaze+=dt;return;}
+ cowX+=cowDir*cowSpeed*dt;
+ cowStep+=dt;
+ cowGaze+=dt;
+ if(cowX>=528||cowX<=108){
+   cowX=Math.max(108,Math.min(528,cowX));
+   cowDir*=-1;
+   cowWait=.8+rnd(.3,1.5);
+   cowSpeed=10+rnd(0,3);
+ }
+ if(Math.random()<dt*0.10){cowWait=.9+rnd(.2,1.3);}
 }
 function drawCow(){
- const y=585+4*Math.sin(cowX/95),moving=cowWait<=0;
- g.save();g.translate(cowX,y);g.fillStyle='#0005';g.beginPath();g.ellipse(0,0,36,5,0,0,Math.PI*2);g.fill();
- g.scale(cowDir,1);g.translate(0,moving?Math.sin(cowStep*9)*1.2:0);
- fit(moving&&Math.floor(cowStep*3)%2===0?'cowwalk':'cow',-45,-58,90,58);g.restore();
+ const depthScale=0.58;
+ const y=516 + Math.sin(cowX/120)*5;
+ const moving=cowWait<=0;
+ const bob = moving ? Math.sin(cowStep*8)*0.9 : 0;
+ g.save();
+ g.translate(cowX,y);
+ g.scale(depthScale*cowDir, depthScale);
+ g.globalAlpha=.92;
+ g.fillStyle='#0004';
+ g.beginPath();g.ellipse(0,18,44,8,0,0,Math.PI*2);g.fill();
+ g.translate(0,bob);
+ if(!moving && Math.sin(cowGaze*2.2)>0){g.rotate(0.02*Math.sin(cowGaze*3.1));}
+ fit(moving&&Math.floor(cowStep*3)%2===0?'cowwalk':'cow',-62,-78,124,76);
+ g.restore();
 }
 function drawItem(o){const label={cat:'回復',multi:'3球',wide:'伸',short:'縮',fly:'浮'}[o.type];const color={cat:'#ffc4d7',multi:'#fff09b',wide:'#98ddff',short:'#ff9c9c',fly:'#b4ffb0'}[o.type];g.save();g.translate(o.x,o.y);let s=1+Math.sin(o.pulse||0)*0.05;g.scale(s,s);g.fillStyle=color+'dd';g.beginPath();g.arc(0,0,20,0,7);g.fill();g.strokeStyle='#fff8';g.lineWidth=2;g.beginPath();g.arc(0,0,22,0,7);g.stroke();const n={cat:'cat',multi:'multi',wide:'wideitem',short:'shortitem',fly:'fly'}[o.type];fit(n,-16,-16,32,28);g.fillStyle='#091114dd';g.fillRect(-18,14,36,14);g.strokeStyle='#fff7';g.strokeRect(-18,14,36,14);g.fillStyle='#fff7da';g.font='bold 10px system-ui';g.textAlign='center';g.fillText(label,0,24);g.restore()}
 function drawCatBall(x,y,r){g.save();g.translate(x,y);g.strokeStyle='#7a5531';g.lineWidth=3;g.beginPath();g.moveTo(-r*0.2,r*0.7);g.quadraticCurveTo(-r*1.6,r*1.0,-r*1.2,-r*0.2);g.stroke();g.fillStyle='#b18b63';g.beginPath();g.ellipse(0,r*0.6,r*0.95,r*0.7,0,0,7);g.fill();g.fillStyle='#d1b08e';g.beginPath();g.ellipse(0,r*0.55,r*0.55,r*0.45,0,0,7);g.fill();if(!sprite('cat',-r*1.15,-r*1.05,r*2.3,r*2.1)){g.fillStyle='#d7b188';g.beginPath();g.arc(0,0,r,0,7);g.fill()}g.fillStyle='#8c6a47';g.beginPath();g.moveTo(-r*0.55,-r*0.65);g.lineTo(-r*0.2,-r*1.1);g.lineTo(0,-r*0.55);g.fill();g.beginPath();g.moveTo(r*0.55,-r*0.65);g.lineTo(r*0.2,-r*1.1);g.lineTo(0,-r*0.55);g.fill();g.restore()}
