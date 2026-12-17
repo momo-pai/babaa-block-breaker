@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>ババアブロック崩し</title><!-- v0.7.1 -->
+<title>ババアブロック崩し</title><!-- v0.7.2 -->
 <style>
 *{box-sizing:border-box}
 :root{--gold:#f0c86a;--red:#8f231d;--red2:#d24d31;--dark:#081013;--teal:#0e2830;--teal2:#123c46;--ink:#05080a}
@@ -126,6 +126,19 @@ body.playing #gameWrap{display:flex;flex-direction:column}body.playing .cabinet{
 .story-window.frozen .story-text{animation-play-state:paused}
 .story-tools{display:flex;justify-content:flex-end;gap:8px;margin:0 4px 8px}.story-tools button{font-size:11px;padding:4px 10px;border-width:1px;border-radius:5px;box-shadow:none}
 @media(prefers-reduced-motion:reduce){.story-window{perspective:none;overflow:auto}.story-track{position:static;transform:none;margin:auto}.story-text{animation:none;padding:12px 0}.story-window:after{display:none}}
+
+/* v0.7.2: artwork and crawl share a fixed aspect-ratio stage; menu sits below. */
+.title-screen{display:block;padding:0 0 18px;background:#050608;min-height:100dvh;overflow:hidden}
+.title-screen:before,.title-screen:after{display:none}
+.poster{width:min(100%,560px);min-height:0;padding:0;margin:0 auto;display:flex;gap:10px}
+.arcade-art{position:relative;width:100%;aspect-ratio:941/1672;background:url('assets/title_arcade.webp') center/100% 100% no-repeat;overflow:hidden}
+.arcade-art .story-window{position:absolute;left:23%;top:35%;width:55%;height:23%;margin:0;border:0;border-radius:8%;background:linear-gradient(180deg,#05080b99,#05080bcc);box-shadow:inset 0 0 12px #0008;perspective:240px;perspective-origin:50% 0%}
+.story-track{left:8%;width:84%;transform:rotateX(35deg)}
+.story-text{font-size:clamp(12px,3.5vw,19px);padding-top:100%;line-height:1.55;padding-bottom:120px}
+.story-tools{position:static;justify-content:center;margin:0 12px}
+.title-buttons{padding:0 12px 12px;gap:10px}
+@media(prefers-reduced-motion:reduce){.arcade-art .story-window{overflow:auto}.story-text{padding:12px 0;animation:none}}
+
 </style>
 </head>
 <body>
@@ -139,7 +152,7 @@ body.playing #gameWrap{display:flex;flex-direction:column}body.playing .cabinet{
       <div class="poster-panel"></div>
       <div class="buttons"><div class="stick"></div><div class="btns"><span></span><span></span><span></span><span></span></div></div>
     </div>
-    <div class="story-window" id="storyWindow" aria-label="オープニングストーリー"><div class="story-track"><div class="story-text" id="storyText">
+    <div class="arcade-art"><div class="story-window" id="storyWindow" aria-label="オープニングストーリー"><div class="story-track"><div class="story-text" id="storyText">
 <p class="episode">EPISODE I</p><h2>牧場の危機</h2>
 <p>遥かなる田舎町。<br>ある夜、平和な牧場に<br>謎の円盤が現れた。</p>
 <p>宇宙人の狙いは、<br>一頭の牛と、<br>近所で最も頑固なババア。</p>
@@ -148,10 +161,10 @@ body.playing #gameWrap{display:flex;flex-direction:column}body.playing .cabinet{
 <p>だが、ボールを三度当てれば、<br>待っているのは宇宙ではない。<br>法廷である。</p>
 <p>傷を癒せるのは猫だけ。<br>円盤を撃退し、牧場を守れ。</p>
 <p>人類の未来と君の預金残高は、<br>今、その一本のバーに<br>託された……。</p>
-</div></div></div><div class="story-tools"><button type="button" id="storyPause">物語を一時停止</button><button type="button" id="storyReplay">最初から</button></div>
+</div></div></div></div><div class="story-tools"><button type="button" id="storyPause">物語を一時停止</button><button type="button" id="storyReplay">最初から</button></div>
     <div class="title-buttons">
       <button id="titleStart" class="primary">GAME START</button>
-      <span class="version">VER. 0.7.1</span><button id="titleRules" class="secondary">ルール説明</button><button id="titleRanking" class="secondary">ランキングを見る</button>
+      <span class="version">VER. 0.7.2</span><button id="titleRules" class="secondary">ルール説明</button><button id="titleRanking" class="secondary">ランキングを見る</button>
     </div>
   </div>
 </section>
