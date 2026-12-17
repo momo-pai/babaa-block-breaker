@@ -21,6 +21,7 @@
 
 - `node --check`：成功。
 - `index.html` が参照するwebp/wav素材：欠落なし。
+- GAME START押下時のボール自動発射を追加。開始後にCanvasを再タップする必要をなくした。
 - ローカルHTTPサーバー：起動成功。タイトル画面のVER. 0.7.5、ゲーム開始、Canvas、一時停止導線をブラウザで確認。
 - GitHub API：main先頭が `b271d06` であることを確認。
 - GitHub Pages：確認時点では `VER. 0.7.3` を配信。デプロイ反映待ち。
