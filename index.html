@@ -316,7 +316,7 @@ function updateCow(dt){
  }
  if(Math.random()<dt*0.10){cowWait=.9+rnd(.2,1.3);}
 }
-function drawCow(){const y=405+Math.sin(cowX/120)*4;g.save();g.translate(cowX,y);g.scale(cowDir,1);g.globalAlpha=.92;g.fillStyle='#0004';g.beginPath();g.ellipse(0,0,25,4,0,7);g.fill();let n='cownew'+(cowWait>0?0:Math.floor(cowStep*6)%4);if(!fit(n,-37,-45,74,45))fit('cow',-37,-45,74,45);g.restore();}
+function drawCow(){const y=405+Math.sin(cowX/120)*4;g.save();g.translate(cowX,y);g.scale(cowDir,1);g.globalAlpha=.92;g.fillStyle='#0004';g.beginPath();g.ellipse(0,0,25,4,0,0,Math.PI*2);g.fill();let n='cownew'+(cowWait>0?0:Math.floor(cowStep*6)%4);if(!fit(n,-37,-45,74,45))fit('cow',-37,-45,74,45);g.restore();}
 function drawItem(o){const label={cat:'回復',multi:'3球',wide:'伸',short:'縮',fly:'浮'}[o.type];const color={cat:'#ffc4d7',multi:'#fff09b',wide:'#98ddff',short:'#ff9c9c',fly:'#b4ffb0'}[o.type];g.save();g.translate(o.x,o.y);let s=1+Math.sin(o.pulse||0)*0.05;g.scale(s,s);g.fillStyle=color+'dd';g.beginPath();g.arc(0,0,20,0,7);g.fill();g.strokeStyle='#fff8';g.lineWidth=2;g.beginPath();g.arc(0,0,22,0,7);g.stroke();const n={cat:'cat',multi:'multi',wide:'wideitem',short:'shortitem',fly:'fly'}[o.type];fit(n,-16,-16,32,28);g.fillStyle='#091114dd';g.fillRect(-18,14,36,14);g.strokeStyle='#fff7';g.strokeRect(-18,14,36,14);g.fillStyle='#fff7da';g.font='bold 10px system-ui';g.textAlign='center';g.fillText(label,0,24);g.restore()}
 function drawCatBall(x,y,r){
   g.save();
