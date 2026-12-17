@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>ババアブロック崩し</title><!-- v0.7.0 -->
+<title>ババアブロック崩し</title><!-- v0.7.2 -->
 <style>
 *{box-sizing:border-box}
 :root{--gold:#f0c86a;--red:#8f231d;--red2:#d24d31;--dark:#081013;--teal:#0e2830;--teal2:#123c46;--ink:#05080a}
@@ -115,6 +115,28 @@ body.playing #over{max-height:85dvh;overflow:auto}
 
 .poster-copy{gap:7px;padding:12px 8px;margin:0 0 12px;background:#080a12dc}.pixel-copy{width:auto;height:26px;max-width:100%;max-height:none;object-fit:contain;image-rendering:pixelated}.version{font: bold 12px monospace;color:#ffe9a9;text-align:right;letter-spacing:2px;text-shadow:1px 2px #000}.title-buttons .primary{animation:pressGlow 1.6s infinite alternate}@keyframes pressGlow{to{box-shadow:0 5px 0 #6e4311,0 0 18px #ffca66aa}}@media(prefers-reduced-motion:reduce){.title-buttons .primary{animation:none}}@media(max-width:700px){.pixel-copy{height:22px}.poster{padding-top:52dvh}.poster-copy{margin-bottom:8px}.title-buttons{gap:8px}}
 body.playing #gameWrap{display:flex;flex-direction:column}body.playing .cabinet{flex:1 1 0;height:auto}body.playing #over:not([hidden]){position:static;transform:none;flex:0 0 auto;width:min(100%,640px);margin:0 auto;padding:8px 6px 12px;border-radius:0;border-width:1px 0 0;max-height:35dvh;overflow:auto}#over .end-actions{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}#over button{font-size:13px;padding:8px 10px;border-width:2px;box-shadow:none}#result{display:none}#entry input{max-width:55%;font-size:16px}body.playing.game-ended .play-toolbar{display:none!important}
+
+/* Opening crawl: keep the cabinet visible and run the text inside the screen area. */
+.poster{padding-bottom:180px}
+.story-window{position:absolute;left:50%;top:38%;transform:translateX(-50%);width:min(62%,360px);height:clamp(86px,12.8dvh,136px);overflow:hidden;perspective:270px;perspective-origin:50% 0%;background:linear-gradient(180deg,#02040855,#020408c8 18%,#020408d8 80%,#02040855);border:1px solid #d8b15e55;border-radius:10px;box-shadow:inset 0 0 22px #000a,0 4px 18px #0008;isolation:isolate;z-index:2}
+.story-window:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 20%,#ffffff0f,transparent 45%)}
+.story-window:after{content:"";position:absolute;inset:0;background:linear-gradient(#05080b 0%,transparent 22%,transparent 78%,#05080b 100%);pointer-events:none}
+.story-track{position:absolute;top:0;left:8%;width:84%;transform-origin:50% 0;transform:rotateX(42deg);color:#ffdb79;text-align:center;font-weight:900;letter-spacing:.07em;text-shadow:0 0 7px #c08a3144}
+.story-text{animation:openingCrawl 60s linear infinite;font-size:clamp(11px,1.7vw,17px);line-height:1.5;padding-top:clamp(90px,12dvh,130px);padding-bottom:120px}
+.story-text p{margin:0 0 .95em}.story-text h2{font-size:1.08em;margin:0 0 .85em}.story-text .episode{font-size:.68em;letter-spacing:.22em}
+@keyframes openingCrawl{from{transform:translateY(0)}to{transform:translateY(-100%)}}
+.story-window.frozen .story-text{animation-play-state:paused}
+.story-tools{position:absolute;right:8px;bottom:136px;display:flex;justify-content:flex-end;gap:8px;margin:0;z-index:2}.story-tools button{font-size:11px;padding:4px 10px;border-width:1px;border-radius:5px;box-shadow:none;background:linear-gradient(180deg,#184757dd,#0f2b31dd);backdrop-filter:blur(4px)}
+@media (max-width:700px){
+  .poster{width:min(100%,420px);min-height:100dvh;padding-top:52dvh;padding-bottom:160px}
+  .story-window{top:35.5%;width:74%;height:118px}
+  .story-track{left:7%;width:86%;transform:rotateX(40deg)}
+  .story-text{font-size:clamp(10px,3vw,16px);padding-top:106px;padding-bottom:110px;line-height:1.42}
+  .story-tools{right:6px;bottom:136px;gap:6px}
+  .story-tools button{font-size:10px;padding:4px 8px}
+}
+@media(prefers-reduced-motion:reduce){.story-window{perspective:none;overflow:auto}.story-track{position:static;transform:none;margin:auto}.story-text{animation:none;padding:12px 0}.story-window:after{display:none}.story-tools{position:static;justify-content:center;margin:8px 0 6px}}
+
 </style>
 </head>
 <body>
@@ -128,10 +150,19 @@ body.playing #gameWrap{display:flex;flex-direction:column}body.playing .cabinet{
       <div class="poster-panel"></div>
       <div class="buttons"><div class="stick"></div><div class="btns"><span></span><span></span><span></span><span></span></div></div>
     </div>
-    <p class="poster-copy"><img class="pixel-copy" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAM8AAAAOCAYAAACINUhOAAAClElEQVR4nO1ZW3LDMAiUMr7/dXqoHsL9aJOqhIXlIScf3ZlMbEs8JAMCPM/PjwFw/vxPNKEBUgYjE9Fo2Kn7P35xha2ssrrlpHgeC7HFWKKqvCUvi1Unlv+OtUWQNQRJF9lPJI91gKqtZAImI5uhQ7rcr63xJ/pj9AEtDG3KNGg65Xtjr4D30iJ0lbVptOuzK7KO9T66D136peQe642iVGc08rze4ycNRW52JBJLXruMxNpPy1gidNmIXQ0oFZuQfO5zmehvyel+j6YuHSeP53AdUb96pFv00umuStuyciJ7YQUJLdh0peMsn7n8W5mLlT4h56ueqtpa/tDcAGN5f4ofotEgF8NsMFJYu57GD0FzcKlfFdk0sjP9ZIxFe8/o/s6HcQ5vXsRRLaevBLxSgNdOHk0RT0h0I7QXkllAxHm9ObtOHRQld9FJHkx6yD73xrQ5rzrJrdKDdTrL7ucNDGr3mTayp9RKt9twO+d2oNo5YsE4Djol2FNmN65ohWsZlXbyPuYcymDXqWDBy28jjvqO8OqvTMRn30O27jDbsmC+14Z+Z8h6K5JinmN8p23M8YaYPDEknqNOmocdzhLpeGWwsylQBWoYRPY5kzFE5zMNKKQHsmlWJ1PXmzXoES9ADqY9Zwp6TxerLovyirRCGUSNr0qXld2FDplWoEJOHm1pR0DZp+c8TEqn3UdOrKg86YQSmaiNukpIDwbZTlN2rKtIj3TTqrKsmkKTxfBD16wsj/+DB/rOo70IrZc+hr+wTEq2pg9sapUtpDvqjHdC1ZgjPLOtXra+0uR5gU6jkTKzwfwPX+8jaUeblZ2PnNIz7nXOFNes7Mp4dj46tbP8O2qzbD0anc8U6R6tJyu7v4z8McYYX5xD6No/zzgWAAAAAElFTkSuQmCC" alt="夜の牧場で、ババアを守りながら" width="414" height="28"><img class="pixel-copy" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGYAAAAOCAYAAADdeGlVAAABV0lEQVR4nM1YWw4DIQjUxvtfp4fqIehP27CW1yC2TrJxs+qAAoLb6XFvAVBrrbP2FOzWR+OnV7tN9kjMOcU4xFpEn+ymUuBbF/pmOSH5QxGoKaYJ8bDbkNYGSf3zt4h+kU0vQyZiTkDUIdCx0jx+jFvcpUYaAcLIwjSOlWi0xmpyJXkVno4al5R3aYyoyw0QVukR1L4VnheDeqi3eRa/JK+zFnGabIRe8K+j7H00VEXKzG3NjXzPojT5W6hWXENkQVa5bukpGdQrFiQcmfx3KJDh9OZEIgk1StToHhdUKFg55lfRIsnM3Es08ByB8Ec3vTv9URB7xIjJhHmFEVcqn9bqixPOOyd1Xj5X3uU+srhhvFJzFyqOlupjUctvCJdkUG3el9G1HIMuNHuPWfX6rONoeqEV4rz5iD59er9E4FAGZsiz/ei/rpWfqVoBwPsQHk+f7EW2PwE4j27LDa1bAQAAAABJRU5ErkJggg==" alt="ブロックを壊せ。" width="204" height="28"><img class="pixel-copy" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAOUAAAAOCAYAAADQSttXAAACzklEQVR4nO1ZS3YEIQi03+v7XyeHyiE6m5gYQkHx0ckitZmZbgVUCoG5nve38UI8n58X+J2R0YkHyF2fa/qfEYPU4ck/DbQP2rhBjv0HwD3wRiLCaPAcEslmfzMOz+jNYJV7wtmihO7Whc5bCxRyjib7rxCU9fPIXHZ8aP5NKmFhEWY16Bq/D5kh/0mHHePbTvlds0W7TbxDQMFI24sdQQfN90hX0cueoZehdGDK02xinmXO17U/Q0rmIL2b7VHeMYdlkXhHunc6CIyBnUQbV0FWB5p3KZ/P6COS9JkucnYTXcN6pq6+7ptyGqAhu/hueRUwQUHCc2L5jA0E1fV76Rp6H12nN58lmdxvpt6P2oLeSZkZHfTZ7iClRMTRquiOoqsjyFQnlZokde9CpKZc30dt6twbWfpIPbtsyZx3as0ZUkbz6iqsehOlv7tS2ApBqjVzpbvLyIyMt26ode8tAlWQJaQ2NloXynft/n/iprQgo652iJ11SResBlAWnowdN6bXPJLrZOcxzzsRIRlq2HlER6VLu2+upGSFRw1AB6g1aFBqiCL07lvb6iZ7Y1hZE9bfDd1pudSJEKmH0fwTmdREtM5jCLk2rI7gHn2RfgIdhBZpK3pRV9fb4ChO1sQarABQ7Th76bLUbQUOacfuPesIyF7TyvPjqFyEH4FFpq+VhVpNEG2sNc66HbR0d/3uRb/omhj72FowCpQ+IbmVDreX0UTmre8sMq9gU+JI6tyNSl3vBc6v/brFA2QAC+twNQO19xaxvFRFBgatHd2RUrHpa8dtoaVP0v7u9SE7EKwGXBdeQUamfKk0ijRZzy0eWIjm68wY7WbVblzNCS3ZmaivAdl1EihNHwM3Zao6IjUjO252Yzuwm4zWXrKEZPf0l7+/svtqRT6vdvHQ3Qn0gkK2IcI6NZs2dawvQmxGX9fNXZURnV/1oUm2aIC7PgCAlgnbfpE+ngAAAABJRU5ErkJggg==" alt="UFO襲来、猫回復、訴訟エンドあり。" width="458" height="28"></p>
+    <div class="story-window" id="storyWindow" aria-label="オープニングストーリー"><div class="story-track"><div class="story-text" id="storyText">
+<p class="episode">EPISODE I</p><h2>牧場の危機</h2>
+<p>遥かなる田舎町。<br>ある夜、平和な牧場に<br>謎の円盤が現れた。</p>
+<p>宇宙人の狙いは、<br>一頭の牛と、<br>近所で最も頑固なババア。</p>
+<p>逃げ場を失ったババアは、<br>積み上げられた木箱の上で<br>助けを待っていた。</p>
+<p>君に残された武器は、<br>一本のバーと一個のボール。<br>木箱を壊し、彼女を救い出せ。</p>
+<p>だが、ボールを三度当てれば、<br>待っているのは宇宙ではない。<br>法廷である。</p>
+<p>傷を癒せるのは猫だけ。<br>円盤を撃退し、牧場を守れ。</p>
+<p>人類の未来と君の預金残高は、<br>今、その一本のバーに<br>託された……。</p>
+</div></div></div><div class="story-tools"><button type="button" id="storyPause">物語を一時停止</button><button type="button" id="storyReplay">最初から</button></div>
     <div class="title-buttons">
       <button id="titleStart" class="primary">GAME START</button>
-      <span class="version">VER. 0.7.0</span><button id="titleRules" class="secondary">ルール説明</button><button id="titleRanking" class="secondary">ランキングを見る</button>
+      <span class="version">VER. 0.7.2</span><button id="titleRules" class="secondary">ルール説明</button><button id="titleRanking" class="secondary">ランキングを見る</button>
     </div>
   </div>
 </section>
@@ -353,6 +384,13 @@ const RANK_URL='',RANK_PUBLIC_KEY='';const online=Boolean(RANK_URL&&RANK_PUBLIC_
 $('#save').onclick=async()=>{if(state!=='over'||registered)return;let name=$('#player').value.trim();if(!name){$('#notice').textContent='名前を入力してください';return}if(online){$('#save').disabled=true;try{let res=await fetch(RANK_URL+'/rest/v1/babaa_scores',{method:'POST',headers:rankHeaders(),body:JSON.stringify({name,score,stage})});if(!res.ok)throw Error();registered=true;$('#entry').hidden=true;$('#register').disabled=true;renderRanks()}catch{$('#notice').textContent='登録に失敗しました。再試行してください。'}finally{$('#save').disabled=false}return}let a=ranks();a.push({name,score,stage,date:new Date().toISOString()});a.sort((a,b)=>b.score-a.score||b.stage-a.stage);localStorage.setItem('babaa-ranks',JSON.stringify(a.slice(0,50)));registered=true;$('#entry').hidden=true;$('#register').disabled=true;renderRanks()};
 $('#showrank').onclick=renderRanks;$('#titleRanking').onclick=renderRanks;$('#closeRank').onclick=()=>$('#ranking').hidden=true;
 const sv=document.getElementById('sfxvol'),svo=document.getElementById('sfxval'),sm=document.getElementById('muteSfx');sv.value=Math.round(sfxVolume*100);svo.value=sv.value+'%';function syncSfxUI(){svo.value=Math.round(sfxVolume*100)+'%';sm.textContent=sfxMuted?'効果音 OFF':'効果音 ON'}syncSfxUI();sv.oninput=e=>{sfxVolume=Number(e.target.value)/100;localStorage.setItem('babaa-sfx-volume',String(Math.round(sfxVolume*100)));syncSfxUI();preloadSfx()};sm.onclick=()=>{sfxMuted=!sfxMuted;localStorage.setItem('babaa-sfx-muted',sfxMuted?'1':'0');syncSfxUI();if(!sfxMuted)preloadSfx()};
+
+const storyWindow=document.getElementById('storyWindow'),storyText=document.getElementById('storyText'),storyPause=document.getElementById('storyPause');
+storyPause.onclick=()=>{const frozen=storyWindow.classList.toggle('frozen');storyPause.textContent=frozen?'物語を再開':'物語を一時停止';};
+document.getElementById('storyReplay').onclick=()=>{storyWindow.classList.remove('frozen');storyPause.textContent='物語を一時停止';storyText.style.animation='none';void storyText.offsetHeight;storyText.style.animation='';};
+document.getElementById('titleRules').onclick=()=>{document.getElementById('rules').hidden=false;document.getElementById('ranking').hidden=true;};
+document.getElementById('closeRules').onclick=()=>{document.getElementById('rules').hidden=true;};
+
 showTitleScreen();
 </script>
 </body></html>
