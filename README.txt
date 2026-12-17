@@ -1,7 +1,11 @@
-ババアブロック崩し v0.2
-index.html を GitHub Pages にアップロードしてください。
-初期状態は端末内ランキングです。
-全国ランキングを有効にするには Supabase プロジェクトを作成し SQL Editor で ranking.sql を実行し、index.html の RANK_URL と RANK_PUBLIC_KEY にプロジェクトURLと anon (legacy) 公開キーを設定してください。service_role キーは絶対に使用しないでください。
-この簡易ランキングはクライアントからのスコア送信を許可するため改ざん耐性がありません。本公開前にはサーバー検証・レート制限を追加してください。
+ババアブロック崩し v0.4
 
-Ver.0.3: assets/ と index.html を同じ階層に置いてください。WebP素材を使用。全国ランキングには既存のSupabase設定が必要です。
+index.html と assets/ を同じ階層に置いて GitHub Pages にアップロードしてください。
+初期状態は端末内ランキングです。
+全国ランキングを有効にするには ranking.sql を Supabase で実行し、index.html 内の RANK_URL と RANK_PUBLIC_KEY を設定してください。
+
+更新内容:
+- アイテムの視認性改善（色付きバッジ・ラベル追加）
+- 猫ボールの見た目強化
+- ババアが端で自動的に方向転換するよう修正
+- スト2風のレトロアーケード筐体デザインに刷新
