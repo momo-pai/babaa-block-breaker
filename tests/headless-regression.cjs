@@ -28,7 +28,9 @@ async function main() {
       if (message.type() === 'error') errors.push(`desktop console: ${message.text()}`);
     });
     await desktop.goto(baseUrl, { waitUntil: 'networkidle' });
-    assert(await desktop.locator('.version').textContent() === 'VER. 0.10.0', 'desktop version is not v0.10.0');
+    assert(await desktop.locator('.version').textContent() === 'VER. 0.10.1', 'desktop version is not v0.10.1');
+    assert(await desktop.locator('#titleBgmVol').count() === 0 && await desktop.locator('#titleMuteBgm').count() === 0, 'BB-012: title exposes direct BGM controls');
+    assert(await desktop.locator('#titleSettings').isVisible(), 'BB-012: title settings button is missing');
     const desktopStory = await desktop.locator('#storyText').evaluate((el) => ({
       duration: getComputedStyle(el).animationDuration,
       transform: getComputedStyle(el.parentElement).transform,
@@ -77,11 +79,24 @@ async function main() {
     const bgmInitial = JSON.parse(await readGame(desktop, 'JSON.stringify({track:bgmTrack,volume:bgmVolume,muted:bgmMuted,sfx:sfxVolume})'));
     assert(bgmInitial.track === 'play', `BB-010: play BGM was not selected after GAME START: ${bgmInitial.track}`);
     assert(Math.abs(bgmInitial.volume - 0.15) < 0.001, `BB-010: initial BGM volume is ${bgmInitial.volume}, expected 0.15`);
+    await desktop.locator('#quickPause').click();
+    await desktop.locator('#openSettings').click();
+    assert(await desktop.locator('#settings').isVisible(), 'BB-012: settings modal did not open from pause screen');
+    await desktop.locator('#settingsBgmVol').fill('50');
+    const settingsBgm = JSON.parse(await readGame(desktop, 'JSON.stringify({volume:bgmVolume,gain:bgmGain?.gain.value,stored:localStorage.getItem("babaa-bgm-volume")})'));
+    assert(settingsBgm.volume === 0.5 && Math.abs(settingsBgm.gain - 0.5) < 0.001 && settingsBgm.stored === '50', `BB-012: BGM setting did not reach GainNode: ${JSON.stringify(settingsBgm)}`);
+    await desktop.locator('#settingsMuteBgm').click();
+    const settingsMuted = JSON.parse(await readGame(desktop, 'JSON.stringify({muted:bgmMuted,gain:bgmGain?.gain.value,sfx:sfxVolume})'));
+    assert(settingsMuted.muted && settingsMuted.gain === 0 && settingsMuted.sfx === 0.65, `BB-012: BGM mute or SFX independence failed: ${JSON.stringify(settingsMuted)}`);
+    await desktop.locator('#settingsMuteBgm').click();
+    await desktop.locator('#settingsBgmVol').fill('15');
+    await desktop.locator('#closeSettings').click();
+    await desktop.locator('#quickPause').click();
     const independentVolume = JSON.parse(await readGame(desktop, `(() => {
-      const beforeSfx=sfxVolume; bgmMuted=false; setBgmVolume(37); toggleBgmMute(); const muted={volume:bgmVolume,muted:bgmMuted,sfx:sfxVolume}; toggleBgmMute();
-      return JSON.stringify({muted,sfxUnchanged:sfxVolume===beforeSfx,bgmStored:localStorage.getItem('babaa-bgm-volume')});
+      const beforeSfx=sfxVolume; bgmMuted=false; setBgmVolume(37); const gainBefore=bgmGain?.gain.value; toggleBgmMute(); const muted={volume:bgmVolume,muted:bgmMuted,gain:bgmGain?.gain.value,sfx:sfxVolume}; toggleBgmMute();
+      return JSON.stringify({muted,gainBefore,sfxUnchanged:sfxVolume===beforeSfx,bgmStored:localStorage.getItem('babaa-bgm-volume')});
     })()`));
-    assert(independentVolume.muted.volume === 0.37 && independentVolume.muted.muted && independentVolume.muted.sfx === 0.65 && independentVolume.sfxUnchanged, `BB-010: BGM volume or mute is not independent from SFX: ${JSON.stringify(independentVolume)}`);
+    assert(independentVolume.muted.volume === 0.37 && Math.abs(independentVolume.gainBefore - 0.37) < 0.001 && independentVolume.muted.muted && independentVolume.muted.gain === 0 && independentVolume.muted.sfx === 0.65 && independentVolume.sfxUnchanged, `BB-010/012: BGM GainNode volume or mute is not independent from SFX: ${JSON.stringify(independentVolume)}`);
     assert(independentVolume.bgmStored === '37', `BB-010: BGM volume setting was not persisted: ${JSON.stringify(independentVolume)}`);
     await readGame(desktop, "(() => { state='play'; switchBgm('ufo'); })()");
     await desktop.waitForTimeout(700);
@@ -262,6 +277,10 @@ async function main() {
     assert(titleBox.height <= 852, 'mobile title does not fit in one viewport');
     assert(mobileStory.duration === '24s', `mobile crawl duration is ${mobileStory.duration}, expected 24s`);
     assert(mobileStory.transform !== 'none', 'mobile crawl has no perspective transform');
+    assert(await mobile.locator('#titleSettings').isVisible(), 'BB-012: mobile title settings button is missing');
+    await mobile.locator('#titleSettings').click();
+    assert(await mobile.locator('#settings').isVisible(), 'BB-012: mobile settings modal did not open');
+    await mobile.locator('#closeSettings').click();
     await mobile.waitForTimeout(600);
     assert(await mobile.locator('#storyText').isVisible(), 'mobile story is not visible within 0.5 seconds');
     await mobile.locator('#storyHide').click();
