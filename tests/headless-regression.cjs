@@ -105,7 +105,7 @@ async function main() {
     assert(bb007State.life2 === 2 && bb007State.life3 === 3 && bb007State.lifeCap === 3, 'BB-007: stage life recovery failed');
 
     const bb008Visuals = await readGame(desktop, `(() => {
-      state='play'; pad=320; pyPad=650; old={x:320,y:250,d:1}; balls=[ball(pad,630,0,0)]; items=[{x:pad,y:pyPad,pulse:0,type:'star'}]; starTimer=0; shieldTimer=0; shieldUsed=false; update(.016);
+      state='play'; pad=320; pyPad=650; old={x:320,y:250,d:1}; balls=[ball(pad,630,0,0)]; items=[{x:pad,y:pyPad,pulse:0,type:'star',powerAssigned:true}]; starTimer=0; shieldTimer=0; shieldUsed=false; update(.016);
       return JSON.stringify({starCollected:starTimer>9,itemsAfterStar:items.length});
     })()`);
     const bb008VisualState = JSON.parse(bb008Visuals);
@@ -118,7 +118,7 @@ async function main() {
     await desktop.screenshot({ path: '/tmp/bb008-star-rainbow-b.png' });
     assert(starPixelA !== starPixelB, 'BB-008: star glow color did not change on Canvas');
     const shieldVisual = await readGame(desktop, `(() => {
-      starTimer=0; shieldTimer=0; shieldUsed=false; items=[{x:pad,y:pyPad,pulse:0,type:'shield'}]; balls=[ball(pad,630,0,0)]; update(.016);
+      starTimer=0; shieldTimer=0; shieldUsed=false; items=[{x:pad,y:pyPad,pulse:0,type:'shield',powerAssigned:true}]; balls=[ball(pad,630,0,0)]; update(.016);
       return JSON.stringify({shieldCollected:shieldTimer>14,itemsAfterShield:items.length});
     })()`);
     const shieldVisualState = JSON.parse(shieldVisual);
