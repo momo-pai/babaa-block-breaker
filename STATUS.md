@@ -9,8 +9,8 @@
 - 安全な公開基点：`main` / `origin/main` `2050112`
 - 継続ブランチ：`codex/cloud-handoff-20261218-bb006`
 - 取得時点の作業ツリー：未コミット・未追跡ファイルなし。
-- mainへ直接追加していない未完了作業：BB-005 / BB-006のヘッドレスブラウザ回帰検証。
-- 次の作業：継続ブランチでヘッドレスChrome起動環境を確認し、BB-006の誘拐中無効・撃退後被弾・猫回復・誘拐失敗を実ブラウザで検証。完了後に必要ならmainへ取り込む。
+- mainへ直接追加していない作業：PR #1のレビュー待ち。mainへのマージは未実施。
+- BB-005〜BB-007のヘッドレスChrome回帰検証はGitHub Actions Ubuntu 24.04で完了。
 
 ## 作業状況
 - ジプ：共通管理ドキュメントを初期化。
@@ -19,9 +19,9 @@
 - ローカル作業ツリーとorigin/mainは同期済み。
 - BB-003：完了。`drawCow()` の `ellipse` 引数不足による毎フレーム例外を修正。
 - BB-004：完了。タイトルの遠近スクロールと、終了時の物語レイヤー・黒い半透明背景・操作ボタンのフェードアウトを実装。
-- BB-005：スマートフォン向けの開始遅延、文字の縦潰れ、スクロール速度を修正。実ブラウザ回帰検証待ち。
-- BB-006：UFO誘拐中のババア被弾を無効化する修正を実装。実ブラウザ回帰検証待ち。
-- BB-007：無敵スター・爆速ボール・セーフティシールド、ステージクリア時の残球回復、通常被弾後の全ボール無敵時間を実装。作業ブランチのv0.7.9で回帰検証中。
+- BB-005：スマートフォン向けの開始遅延、文字の縦潰れ、スクロール速度を修正。Ubuntu 24.04ヘッドレスChromiumで完了確認。
+- BB-006：UFO誘拐中のババア被弾を無効化する修正を実装。Ubuntu 24.04ヘッドレスChromiumで完了確認。
+- BB-007：無敵スター・爆速ボール・セーフティシールド、ステージクリア時の残球回復、通常被弾後の全ボール無敵時間を実装。Ubuntu 24.04ヘッドレスChromiumで完了確認。
 
 ## 確認待ち
 - GitHub Pages：mainへのpushは完了。確認時点では公開URLがまだv0.7.5を返しており、Pagesのデプロイ反映待ち。
@@ -51,6 +51,8 @@
 - ヘッドレスブラウザ検証：Playwrightを`headless:true`で起動したが、Chromiumが`MachPortRendezvousServer ... Permission denied`でSIGTRAP終了。GUIブラウザ、全画面化、フォーカス移動は行っていないため、BB-005 / BB-006 / BB-007の実ブラウザ合格条件は未確認。
 - 2026-12-22 PR引き継ぎ検証：Chromiumを再試行し、Playwright内のFirefox/WebKitも`headless:true`で試行。ChromiumはMachPort権限制限、Firefox/WebKitはSIGABRT/Abort trapで終了。GUIブラウザは使用していない。
 - 2026-12-22静的受け入れチェック：BB-007の定数（10秒 / 8秒 / 15秒 / 1.5倍）、残球回復、被弾後無敵の実装参照を確認。`node --check`、`git diff --check`、素材参照チェックは成功。
+- GitHub Actions実ブラウザ検証：Ubuntu 24.04 + Playwright ChromiumでBB-005〜BB-007を検証。物語28秒完走後のレイヤー消去、スマホ操作バー、ゲーム開始とボール移動、BB-006の誘拐中無効・猫回復・誘拐失敗、BB-007の各パワーアップ・一時停止タイマー・再取得・残球回復、クリア演出2種・次面遷移、実行時エラーなしを確認。Run `50997612432` 成功。
+- GitHub Actionsの検証コードを`.github/workflows/headless-regression.yml` と `tests/headless-regression.cjs` としてPR #1へ追加。ローカルMacのブラウザは使用していない。
 - GitHub Pages確認：公開URLは現在v0.7.8を配信しており、v0.7.9は未公開。PRレビュー・main統合後の反映確認が必要。
 - レビューPR：#1 `https://github.com/momo-pai/babaa-block-breaker/pull/1`。BB-007実装コミット：`0128c87`。対象ブランチ：`codex/cloud-handoff-20261218-bb006`。
 
