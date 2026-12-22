@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>ババアブロック崩し</title><!-- v0.7.8 -->
+<title>ババアブロック崩し</title><!-- v0.7.9 -->
 <style>
 *{box-sizing:border-box}
 :root{--gold:#f0c86a;--red:#8f231d;--red2:#d24d31;--dark:#081013;--teal:#0e2830;--teal2:#123c46;--ink:#05080a}
@@ -176,7 +176,7 @@ body.playing.clearing .play-toolbar{visibility:hidden;pointer-events:none}
 </div></div></div></div><div class="story-tools"><button type="button" id="storyPause">物語を一時停止</button><button type="button" id="storyReplay">最初から</button></div>
     <div class="title-buttons">
       <button id="titleStart" class="primary">GAME START</button>
-      <span class="version">VER. 0.7.8</span><button id="titleRules" class="secondary">ルール説明</button><button id="titleRanking" class="secondary">ランキングを見る</button>
+      <span class="version">VER. 0.7.9</span><button id="titleRules" class="secondary">ルール説明</button><button id="titleRanking" class="secondary">ランキングを見る</button>
     </div>
   </div>
 </section>
@@ -250,6 +250,9 @@ body.playing.clearing .play-toolbar{visibility:hidden;pointer-events:none}
         <div class="rule-card"><strong>伸</strong>一定時間、バーが長くなる。</div>
         <div class="rule-card"><strong>縮</strong>一定時間、バーが短くなる。</div>
         <div class="rule-card"><strong>浮</strong>一定時間、バーを上下にも動かせる。</div>
+        <div class="rule-card"><strong>無敵スター</strong>10秒間、通常球がババアに当たっても被弾しない。</div>
+        <div class="rule-card"><strong>爆速ボール</strong>8秒間、全ボールが1.5倍速になる。</div>
+        <div class="rule-card"><strong>セーフティシールド</strong>15秒間、落下するボールを1球だけ反射する。</div>
       </div>
     </div>
     <div class="rule-section">
@@ -268,7 +271,7 @@ body.playing.clearing .play-toolbar{visibility:hidden;pointer-events:none}
         <li>浮遊アイテム中は上下キー / 縦スライドでも動かせる。</li>
       </ul>
     </div>
-    <div class="rule-tip">コツ：まずは <strong>ババアに当てないこと</strong> を最優先。猫アイテムは保険になるので、見えたら取りにいこう。</div>
+    <div class="rule-tip">コツ：まずは <strong>ババアに当てないこと</strong> を最優先。猫アイテムは保険になるので、見えたら取りにいこう。ステージクリア時は残球が1個回復する。</div>
     <div class="rule-actions"><button id="closeRules">閉じる</button></div>
   </section>
 <script>
@@ -276,6 +279,7 @@ const c=document.querySelector('canvas'),g=c.getContext('2d'),W=640,H=700;
 let sensitivity=Number(localStorage.getItem("babaa-sensitivity")||1),pyPad=650,pw=110,widthTimer=0,widthMode=0,fly=0,lastPointer=null,particles=[],combo=0,registered=false;
 let stage=1,score=0,hits=0,life=3,pad=320,blocks=[],balls=[],items=[],old={x:320,y:0,d:1},ufo=null,spawn=0,cat=0,multi=0,state='title',msg='',flash=0,keys={},last=0,ac;
 let ending='',endingAt=0,healFlash=0,explosion=null;
+let starTimer=0,speedTimer=0,shieldTimer=0,shieldUsed=false,hitInvuln=0;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const SFX_NAMES=['launch','bounce','break','hurt','cat','heal','item','baditem','warning','metal','explode','court','abduct','clear','lose','start'];
 let sfxVolume=Number(localStorage.getItem('babaa-sfx-volume')??65)/100,sfxMuted=localStorage.getItem('babaa-sfx-muted')==='1';
@@ -296,11 +300,24 @@ function bounce(b,o,px,py){if(py+b.r<=o.y||py-b.r>=o.y+o.h)b.vy*=-1;else if(px+b
 function supportBlocksAt(x){return blocks.filter(o=>x+14>o.x&&x-14<o.x+o.w)}
 function updateOldLady(dt){const speed=Math.min(100,43+stage*5);let ahead=old.x+old.d*18;let supportNow=supportBlocksAt(old.x);let supportAhead=supportBlocksAt(ahead);if(supportNow.length&&!supportAhead.length){old.d*=-1;ahead=old.x+old.d*18;supportAhead=supportBlocksAt(ahead)}old.x+=old.d*speed*dt;if(old.x<42||old.x>598){old.d*=-1;old.x=Math.max(42,Math.min(598,old.x))}let support=supportBlocksAt(old.x);if(!support.length&&blocks.length){const nearest=blocks.reduce((best,o)=>{const cx=o.x+o.w/2;return Math.abs(cx-old.x)<Math.abs(best.x+best.w/2-old.x)?o:best},blocks[0]);old.d=(nearest.x+nearest.w/2)>=old.x?1:-1;old.x+=old.d*speed*dt*.9;support=supportBlocksAt(old.x)}if(support.length){const top=Math.min(...support.map(o=>o.y))-27;old.y+=(top-old.y)*Math.min(1,dt*12)}if(stage!==1||blocks.length<=18)spawn-=dt;if(spawn<=0&&blocks.length>3){let hp=Math.min(10,1+Math.floor(stage/2));ufo={x:old.x,y:110,hp,max:hp,t:Math.max(14,25-stage),total:Math.max(14,25-stage)};sound('warning')}}
 function update(dt){if(state!=='play'&&state!=='ready')return;if(keys.ArrowLeft||keys.a)pad-=420*sensitivity*dt;if(keys.ArrowRight||keys.d)pad+=420*sensitivity*dt;pad=Math.max(pw/2,Math.min(W-pw/2,pad));if(state==='paused'||state==='over'||state==='title'||state==='abduct')return;if(state==='play'){if(widthTimer>0){widthTimer-=dt;if(widthTimer<=0){pw=110;widthMode=0}}if(fly>0){fly-=dt;if(keys.ArrowUp||keys.w)pyPad-=340*sensitivity*dt;if(keys.ArrowDown||keys.s)pyPad+=340*sensitivity*dt;pyPad=Math.max(470,Math.min(650,pyPad))}else pyPad=650;}if(state==='ready'){balls[0].x=pad;balls[0].y=pyPad-20;return}if(state!=='play')return;flash=Math.max(0,flash-dt);cat=Math.max(0,cat-dt);if(multi>0){multi-=dt;if(multi<=0&&balls.length>1)balls=balls.slice(0,1)}if(!blocks.length&&!ufo){startClear();return}if(!ufo)updateOldLady(dt);else{ufo.x+=(old.x-ufo.x)*dt*2;ufo.t-=dt;old.y+=(ufo.y+35-old.y)*dt*(ufo.t<4?1.3:.035);if(ufo.t<=0){state='abduct';endingAt=performance.now();sound('abduct');return}}for(let b of [...balls]){let px=b.x,py=b.y;b.lock=Math.max(0,b.lock-dt);b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.x<b.r){b.x=b.r;b.vx=Math.abs(b.vx)}if(b.x>W-b.r){b.x=W-b.r;b.vx=-Math.abs(b.vx)}if(b.y<75+b.r){b.y=75+b.r;b.vy=Math.abs(b.vy)}if(b.vy>0&&py+b.r<=pyPad+5&&hitrect(b,{x:pad-pw/2,y:pyPad,w:pw,h:15})){let a=(b.x-pad)/(pw/2);b.vx=a*300;b.vy=-Math.sqrt(Math.max(300**2-b.vx**2,160**2));b.y=pyPad-9;combo=0;sound('bounce')}if(ufo&&hitrect(b,{x:ufo.x-49,y:ufo.y-16,w:98,h:32})){bounce(b,{x:ufo.x-49,y:ufo.y-16,w:98,h:32},px,py);ufo.hp--;score+=40;sound('metal');if(ufo.hp<=0){explosion={x:ufo.x,y:ufo.y,t:performance.now()};ufo=null;spawn=22;score+=250;old.y=150;sound('explode')}}if(b.lock===0&&hitrect(b,{x:old.x-17,y:old.y-27,w:34,h:54})){b.lock=.65;if(cat>0){hits=Math.max(0,hits-1);healFlash=performance.now()+550;sound('heal');msg='猫に癒された！'}else{hits++;flash=.45;sound('hurt');msg='慰謝料請求まであと '+(3-hits)+' 回';if(hits>=3){end('ババアにボールを当てすぎてしまった！訴えられた！');return}}b.vy=-b.vy}for(let i=0;i<blocks.length;i++){let o=blocks[i];if(hitrect(b,o)){bounce(b,o,px,py);blocks.splice(i,1);combo++;score+=10+Math.min(20,(combo-1)*2);for(let j=0;j<8;j++)particles.push({x:o.x+30,y:o.y+12,vx:rnd(-100,100),vy:rnd(-120,30),t:.45});sound('break');if(Math.random()<.24)items.push({x:o.x+30,y:o.y,type:['cat','multi','wide','short','fly'][Math.floor(Math.random()*5)],pulse:rnd(0,6.28)});break}}if(b.y>H+20)balls.splice(balls.indexOf(b),1)}for(let i=items.length-1;i>=0;i--){let o=items[i];o.y+=135*dt;o.pulse=(o.pulse||0)+dt*7;if(o.y>pyPad-18&&o.y<pyPad+22&&Math.abs(o.x-pad)<pw/2+17){if(o.type==='cat'){cat=12;sound('cat')}else if(o.type==='wide'||o.type==='short'){widthMode=o.type==='wide'?1:-1;pw=widthMode===1?170:65;widthTimer=14;sound(o.type==='short'?'baditem':'item')}else if(o.type==='fly'){fly=12;sound('item')}else{multi=15;let b=balls[0]||ball(pad,630,120,-300);while(balls.length<3)balls.push(ball(b.x,b.y,rnd(-230,230),-Math.max(230,Math.abs(b.vy))));sound('item')}items.splice(i,1)}else if(o.y>H)items.splice(i,1)}if(!balls.length&&(blocks.length||ufo)){life--;if(life<=0){end('ボール切れ！')}else{balls=[ball()];state='ready';msg='残り '+life+' 球　再発射'}}}
+const POWER_SPEED=1.5,POWERUP_WEIGHTS=['cat','multi','wide','short','fly','cat','multi','wide','short','fly','star','speed','shield'];
+const baseBall=ball,baseSetup=setup,baseNext=next,baseLaunch=launch,baseHitrect=hitrect,baseUpdate=update;
+function resetPowerups(){starTimer=0;speedTimer=0;shieldTimer=0;shieldUsed=false;hitInvuln=0}
+function setSpeedPower(active){for(const b of balls){if(!b)continue;if(active)b.vx*=POWER_SPEED,b.vy*=POWER_SPEED;else b.vx/=POWER_SPEED,b.vy/=POWER_SPEED}}
+function activatePower(type){if(type==='star'){starTimer=10}else if(type==='speed'){if(speedTimer<=0)setSpeedPower(true);speedTimer=8}else if(type==='shield'){shieldTimer=15;shieldUsed=false}}
+function assignNewItemTypes(){for(const o of items){if(o.powerAssigned)continue;o.powerAssigned=true;if(Math.random()<3/13)o.type=POWERUP_WEIGHTS[10+Math.floor(Math.random()*3)]}}
+function collectNewItems(){for(let i=items.length-1;i>=0;i--){const o=items[i];if((o.type==='star'||o.type==='speed'||o.type==='shield')&&o.y>pyPad-18&&o.y<pyPad+22&&Math.abs(o.x-pad)<pw/2+17){activatePower(o.type);items.splice(i,1);sound('item')}}}
+ball=function(...args){const b=baseBall(...args);if(speedTimer>0){b.vx*=POWER_SPEED;b.vy*=POWER_SPEED}return b};
+setup=function(){resetPowerups();baseSetup()};
+next=function(){life=Math.min(3,life+1);baseNext()};
+launch=function(){const before=state;baseLaunch();if(before==='ready'&&state==='play'&&speedTimer>0){balls[0].vx*=POWER_SPEED;balls[0].vy*=POWER_SPEED}};
+hitrect=function(b,o){if((ufo||starTimer>0||hitInvuln>0)&&o.w===34&&o.h===54)return false;return baseHitrect(b,o)};
+update=function(dt){const previousHits=hits;if(state==='play'){if(hitInvuln>0)hitInvuln=Math.max(0,hitInvuln-dt);if(starTimer>0)starTimer=Math.max(0,starTimer-dt);if(speedTimer>0){speedTimer=Math.max(0,speedTimer-dt);if(speedTimer===0)setSpeedPower(false)}if(shieldTimer>0)shieldTimer=Math.max(0,shieldTimer-dt);assignNewItemTypes();collectNewItems();if(shieldTimer>0&&!shieldUsed){for(const b of balls){if(b.vy>0&&b.y>=pyPad+15){b.y=pyPad+15;b.vy=-Math.abs(b.vy);shieldUsed=true;shieldTimer=0;break}}}}baseUpdate(dt);if(hits>previousHits)hitInvuln=1};
 function text(t,x,y,size=22,color='#fff2ce'){g.fillStyle=color;g.font='bold '+size+'px system-ui';g.textAlign='center';g.fillText(t,x,y)}
 function cover(n,x,y,w,h){let im=ART[n];if(!im||!im.complete||!im.naturalWidth)return false;let z=Math.max(w/im.naturalWidth,h/im.naturalHeight),a=w/z,b=h/z;g.drawImage(im,(im.naturalWidth-a)/2,(im.naturalHeight-b)/2,a,b,x,y,w,h);return true}
 const ART={}; for(const name of ['cowlift','paddle','walk2','stone','short','hurt','abduct3','iron','walk3','ufodamage','shortitem','red','ufo','bonus','beam','ufoactive','abduct1','abduct0','walk0','hay','farm','walk1','cat','wood','abduct2','multi','wideitem','fall','crack','wide','heavy','cowwalk','heal','cow','fly','cowfear','ball','idle','court','ufoexplode']){let img=new Image();img.src='assets/'+name+'.webp';ART[name]=img;}
 function sprite(n,x,y,w,h){let im=ART[n];if(im&&im.complete&&im.naturalWidth){g.drawImage(im,x,y,w,h);return true}return false}
-function fit(n,x,y,w,h){let im=ART[n];if(!im||!im.complete||!im.naturalWidth)return false;let z=Math.min(w/im.naturalWidth,h/im.naturalHeight),a=im.naturalWidth*z,b=im.naturalHeight*z;g.drawImage(im,x+(w-a)/2,y+h-b,a,b);return true}
+function fit(n,x,y,w,h){if(n==='star'||n==='speed'||n==='shield'){drawPowerIcon(n,x+w/2,y+h/2,Math.min(w,h)/2);return true}let im=ART[n];if(!im||!im.complete||!im.naturalWidth)return false;let z=Math.min(w/im.naturalWidth,h/im.naturalHeight),a=im.naturalWidth*z,b=im.naturalHeight*z;g.drawImage(im,x+(w-a)/2,y+h-b,a,b);return true}
 // Decorative cow: walks in the background for atmosphere.
 let cowX=120,cowDir=1,cowWait=1.4,cowStep=0,cowGaze=0,cowSpeed=11;
 function resetCow(){cowX=120;cowDir=1;cowWait=1.4;cowStep=0;cowGaze=0;cowSpeed=10+rnd(0,3)}
@@ -320,6 +337,21 @@ function updateCow(dt){
 }
 function drawCow(){const y=405+Math.sin(cowX/120)*4;g.save();g.translate(cowX,y);g.scale(cowDir,1);g.globalAlpha=.92;g.fillStyle='#0004';g.beginPath();g.ellipse(0,0,25,4,0,0,Math.PI*2);g.fill();let n='cownew'+(cowWait>0?0:Math.floor(cowStep*6)%4);if(!fit(n,-37,-45,74,45))fit('cow',-37,-45,74,45);g.restore();}
 function drawItem(o){const label={cat:'回復',multi:'3球',wide:'伸',short:'縮',fly:'浮'}[o.type];const color={cat:'#ffc4d7',multi:'#fff09b',wide:'#98ddff',short:'#ff9c9c',fly:'#b4ffb0'}[o.type];g.save();g.translate(o.x,o.y);let s=1+Math.sin(o.pulse||0)*0.05;g.scale(s,s);g.fillStyle=color+'dd';g.beginPath();g.arc(0,0,20,0,7);g.fill();g.strokeStyle='#fff8';g.lineWidth=2;g.beginPath();g.arc(0,0,22,0,7);g.stroke();const n={cat:'cat',multi:'multi',wide:'wideitem',short:'shortitem',fly:'fly'}[o.type];fit(n,-16,-16,32,28);g.fillStyle='#091114dd';g.fillRect(-18,14,36,14);g.strokeStyle='#fff7';g.strokeRect(-18,14,36,14);g.fillStyle='#fff7da';g.font='bold 10px system-ui';g.textAlign='center';g.fillText(label,0,24);g.restore()}
+function drawPowerIcon(type,x,y,r){
+  g.save();g.translate(x,y);g.lineWidth=Math.max(2,r*.14);g.lineJoin='round';
+  if(type==='star'){
+    g.fillStyle='#ffe16a';g.strokeStyle='#fff8c0';g.beginPath();
+    for(let i=0;i<10;i++){let a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.48:r;g.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}
+    g.closePath();g.fill();g.stroke();
+  }else if(type==='speed'){
+    g.fillStyle='#9ee8ff';g.strokeStyle='#e8fbff';g.beginPath();g.moveTo(-r*.7,-r*.12);g.lineTo(r*.05,-r*.12);g.lineTo(-r*.15,-r*.58);g.lineTo(r*.75,0);g.lineTo(-r*.15,r*.58);g.lineTo(r*.05,r*.12);g.lineTo(-r*.7,r*.12);g.closePath();g.fill();g.stroke();
+  }else{
+    g.fillStyle='#bcefff33';g.strokeStyle='#bcefff';g.beginPath();g.moveTo(-r*.54,-r*.62);g.lineTo(r*.54,-r*.62);g.lineTo(r*.72,-r*.42);g.lineTo(r*.72,r*.42);g.lineTo(0,r*.62);g.lineTo(-r*.72,r*.42);g.lineTo(-r*.72,-r*.42);g.closePath();g.fill();g.stroke();g.beginPath();g.moveTo(-r*.5,-r*.3);g.lineTo(-r*.5,r*.35);g.lineTo(0,r*.58);g.lineTo(r*.5,r*.35);g.lineTo(r*.5,-r*.3);g.stroke();
+  }
+  g.restore();
+}
+const baseDrawItem=drawItem;
+drawItem=function(o){if(o.type==='star'||o.type==='speed'||o.type==='shield'){const label={star:'無敵',speed:'爆速',shield:'盾'}[o.type],color={star:'#ffe16a',speed:'#9ee8ff',shield:'#bcefff'}[o.type];g.save();g.translate(o.x,o.y);const s=1+Math.sin(o.pulse||0)*.05;g.scale(s,s);g.fillStyle=color+'dd';g.beginPath();g.arc(0,0,20,0,7);g.fill();g.strokeStyle='#fff8';g.lineWidth=2;g.beginPath();g.arc(0,0,22,0,7);g.stroke();drawPowerIcon(o.type,0,-1,15);g.fillStyle='#091114dd';g.fillRect(-22,14,44,14);g.strokeStyle='#fff7';g.strokeRect(-22,14,44,14);g.fillStyle='#fff7da';g.font='bold 9px system-ui';g.textAlign='center';g.fillText(label,0,24);g.restore();return}baseDrawItem(o)};
 function drawCatBall(x,y,r){
   g.save();
   g.translate(x,y);
@@ -382,6 +414,8 @@ if(clearType===0){drawCow();if(t<1.3){clearFrame('run1',x,ground,96,115);}else{l
 else{if(t<1.65){let p=(t-.8)/.85;clearFrame('run1',x,ground,85,105);clearFrame('cownew'+Math.floor(t*7)%4,clearCowX+(x+48-clearCowX)*p,ground,95,65);}else if(t<2.35){clearFrame('ride'+(t<1.95?0:1),x+30,ground,170,145);}else if(t<4.05){let p=(t-2.35)/1.7;clearFrame('ride'+(2+Math.floor(t*6)%2),x+30+(W+120-x-30)*p,ground+35*p,190,155);}}
 let show=clearType===0?3.05:4.05;if(t>=show){g.save();g.globalAlpha=Math.min(1,(t-show)*5);if(!fit('clearlogo',70,130,500,210))text('CLEAR!',320,275,76,'#ffdb65');text('STAGE '+stage+'  +500',320,365,25,'#ffe3a0');g.restore();}}
 function draw(){if(!cover('farm',0,0,W,H)){g.fillStyle='#0a1114';g.fillRect(0,0,W,H)}g.fillStyle='#08121830';g.fillRect(0,0,W,H);if(state==='clearing'){drawClear();return}if(state==='abduct'){let t=(performance.now()-endingAt)/1000;let frame=Math.min(3,Math.floor(t/.7));g.fillStyle='#0005';g.fillRect(0,0,W,H);fit('abduct'+frame,75,85,490,480);text('ABDUCTION',320,48,29,'#b4ffc4');text('ババアと牛が連れ去られていく…',320,610,22);if(t>=3.1)end('宇宙へ連れ去られた！');return}if(state==='over'){if(ending==='court'){cover('court',0,0,W,440);g.fillStyle='#17130fee';g.fillRect(0,440,W,260)}else if(ending==='abduct'){fit('abduct3',70,15,500,430);g.fillStyle='#101a19e8';g.fillRect(0,440,W,260)}else{g.fillStyle='#101a19d9';g.fillRect(0,380,W,320)}text('GAME OVER',320,485,38,'#eac18a');if(ending==='court'){text('ババアにボールを当てすぎてしまった！',320,530,25);text('訴えられた！',320,568,30,'#ffce82');text('被弾 3 / 3　・　敗訴',320,600,17);}else{text(msg,320,553,25);}text('SCORE  '+score+'   /   STAGE  '+stage,320,650,23);return}g.fillStyle='#051017e8';g.fillRect(0,0,W,78);text('面 '+stage+'   得点 '+score+'   残球 '+life,320,30,21);text('被弾 '+ '●'.repeat(hits)+'○'.repeat(3-hits)+'   '+(cat>0?'猫 '+Math.ceil(cat)+'秒':'')+'  '+(multi>0?'×3 '+Math.ceil(multi)+'秒':''),320,58,17,'#ffc278');for(let o of blocks){let n=['wood','red','iron','hay','stone','heavy'][o.r%6];g.fillStyle='#0006';g.fillRect(o.x+3,o.y+4,o.w,o.h);if(!sprite(n,o.x,o.y,o.w,o.h)){g.fillStyle='#b58b61';g.fillRect(o.x,o.y,o.w,o.h)}}if(state!=='title'){let n=flash>0?'hurt':healFlash>performance.now()?'heal':!blocks.length?'fall':state==='ready'?'idle':'walk'+Math.floor(performance.now()/160)%4;g.save();g.translate(old.x,old.y);if(old.d<0)g.scale(-1,1);fit(n,-22,-39,44,66);g.restore();drawCow()}if(ufo){let bh=Math.max(20,old.y-ufo.y);g.save();g.globalAlpha=.65;sprite('beam',ufo.x-52,ufo.y+4,104,bh+25);g.restore();sprite(ufo.hp<=ufo.max/2?'ufodamage':'ufo',ufo.x-49,ufo.y-25,98,49);text('UFO HP '+ufo.hp+'/'+ufo.max+'  '+Math.ceil(ufo.t)+'秒',Math.max(95,Math.min(545,ufo.x)),ufo.y-35,15,'#aaffce')}if(explosion){let t=(performance.now()-explosion.t)/700;if(t<1){g.save();g.globalAlpha=1-t;fit('ufoexplode',explosion.x-75,explosion.y-55,150,110);g.restore()}else explosion=null}for(let o of items)drawItem(o);let pn=widthMode===1?'wide':widthMode===-1?'short':'paddle';if(!sprite(pn,pad-pw/2,pyPad,pw,15)){g.fillStyle='#cead78';g.fillRect(pad-pw/2,pyPad,pw,15)}text((widthTimer>0?(widthMode===1?'延長 ':'短縮 ')+Math.ceil(widthTimer)+'秒 ':'')+(fly>0?'浮遊 '+Math.ceil(fly)+'秒':''),320,90,14);for(let q of particles){g.globalAlpha=Math.max(0,q.t/.45);g.fillStyle='#dfbf8c';g.fillRect(q.x,q.y,4,4)}g.globalAlpha=1;if(combo>=3)text(combo+' COMBO',320,610,20,'#ffe5a0');for(let b of balls){if(cat>0)drawCatBall(b.x,b.y,b.r*1.15);else if(!sprite('ball',b.x-b.r,b.y-b.r,b.r*2,b.r*2)){g.fillStyle='#fff4c9';g.beginPath();g.arc(b.x,b.y,b.r,0,7);g.fill()}}if(state!=='play'){g.fillStyle='#071116ea';g.fillRect(28,300,584,132);text(state==='title'?'ババアを守れ！':state==='paused'?'一時停止':msg,320,350,27,'#ffcf65');text(state==='title'?'タイトルでゲーム開始':state==='paused'?'一時停止ボタンで再開':'タップ / スペースで発射',320,395,18)}}
+const baseDraw=draw;
+draw=function(){baseDraw();if(state==='play'||state==='ready'){if(starTimer>0||hitInvuln>0){const blink=hitInvuln>0&&Math.floor(performance.now()/250)%2===0;g.save();g.globalAlpha=blink?.35:.8;g.strokeStyle=starTimer>0?'#ffe56b':'#fff0d0';g.lineWidth=5;g.shadowColor=g.strokeStyle;g.shadowBlur=18;g.beginPath();g.ellipse(old.x,old.y-8,32,48,0,0,Math.PI*2);g.stroke();g.restore()}if(shieldTimer>0&&!shieldUsed){g.save();g.fillStyle='#bcefff33';g.strokeStyle='#c9f5ffbb';g.lineWidth=3;g.fillRect(0,pyPad+18,W,H-pyPad-18);g.strokeRect(0,pyPad+18,W,H-pyPad-18);g.restore()}if(starTimer>0||speedTimer>0||shieldTimer>0||hitInvuln>0){const labels=[];if(starTimer>0)labels.push('★無敵 '+Math.ceil(starTimer)+'秒');if(speedTimer>0)labels.push('➤爆速 '+Math.ceil(speedTimer)+'秒');if(shieldTimer>0&&!shieldUsed)labels.push('盾 '+Math.ceil(shieldTimer)+'秒');if(hitInvuln>0)labels.push('被弾無敵 '+Math.ceil(hitInvuln)+'秒');text(labels.join('  '),320,112,14,'#e7faff')}}};
 function loop(t){let dt=Math.min(.04,(t-last)/1000||0);last=t;if(state==='clearing'){clearTime+=dt;if(clearTime>=(clearType===0?4.7:5.7)){document.body.classList.remove('clearing');next();}draw();requestAnimationFrame(loop);return;}updateCow(dt);for(let i=0;i<4;i++)update(dt/4);if(state==='play'){for(let q of particles){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=260*dt;q.t-=dt}particles=particles.filter(q=>q.t>0)}updateTouchKnob();draw();requestAnimationFrame(loop)}
 function move(e){if(state!=='ready'&&state!=='play')return;let r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;if(lastPointer){pad+=(x-lastPointer.x)*sensitivity;if(fly>0)pyPad=Math.max(470,Math.min(650,pyPad+(y-lastPointer.y)*sensitivity))}else pad=x;lastPointer={x,y};pad=Math.max(pw/2,Math.min(W-pw/2,pad))}
 const touchRail=document.getElementById('touchRail'),touchKnob=document.getElementById('touchKnob');

@@ -1,9 +1,16 @@
 # 開発状況
 
-更新日：2026-12-17
+更新日：2026-12-22
 リポジトリ：momo-pai/babaa-block-breaker
-確認した main のゲームバージョン：v0.7.8（index.html の表示を取得して確認）
+確認した main のゲームバージョン：v0.7.8（BB-007実装前のmain。作業ブランチはv0.7.9）
 ゲーム本体の確認時コミット：b679d20（BB-006実装）
+
+## Codex Cloud引き継ぎ情報
+- 安全な公開基点：`main` / `origin/main` `2050112`
+- 継続ブランチ：`codex/cloud-handoff-20261218-bb006`
+- 取得時点の作業ツリー：未コミット・未追跡ファイルなし。
+- mainへ直接追加していない作業：PR #1のレビュー待ち。mainへのマージは未実施。
+- BB-005〜BB-007のヘッドレスChrome回帰検証はGitHub Actions Ubuntu 24.04で完了。
 
 ## 作業状況
 - ジプ：共通管理ドキュメントを初期化。
@@ -12,8 +19,9 @@
 - ローカル作業ツリーとorigin/mainは同期済み。
 - BB-003：完了。`drawCow()` の `ellipse` 引数不足による毎フレーム例外を修正。
 - BB-004：完了。タイトルの遠近スクロールと、終了時の物語レイヤー・黒い半透明背景・操作ボタンのフェードアウトを実装。
-- BB-005：スマートフォン向けの開始遅延、文字の縦潰れ、スクロール速度を修正。ヘッドレスブラウザ検証待ち。
-- BB-006：UFO誘拐中のババア被弾を無効化する修正を実装。ヘッドレス回帰検証待ち。
+- BB-005：スマートフォン向けの開始遅延、文字の縦潰れ、スクロール速度を修正。Ubuntu 24.04ヘッドレスChromiumで完了確認。
+- BB-006：UFO誘拐中のババア被弾を無効化する修正を実装。Ubuntu 24.04ヘッドレスChromiumで完了確認。
+- BB-007：無敵スター・爆速ボール・セーフティシールド、ステージクリア時の残球回復、通常被弾後の全ボール無敵時間を実装。Ubuntu 24.04ヘッドレスChromiumで完了確認。
 
 ## 確認待ち
 - GitHub Pages：mainへのpushは完了。確認時点では公開URLがまだv0.7.5を返しており、Pagesのデプロイ反映待ち。
@@ -36,6 +44,17 @@
 - BB-005実装確認：スマホ向けに遠近を16度、アニメーションを28秒、開始位置を2cqw、行間を1.52へ調整。`node --check` と `git diff --check` は成功。
 - BB-005ヘッドレス検証：Playwright/Chromeをheadlessで起動したが、macOSのChromiumプロセス起動制限（MachPortRendezvous permission denied / SIGABRT）でブラウザが開始できず未確認。GUIブラウザは使用していない。
 - BB-006実装確認：ババア判定の矩形をUFO存在中だけ無効化し、UFO撃退後は通常判定へ戻す構造に変更。`node --check` と `git diff --check` は成功。
+- 2026-12-18引き継ぎ確認：最新origin/main（`2050112`）を取得。未コミット変更はなく、BB-007の実装は未着手。未完了の検証作業を`codex/cloud-handoff-20261218-bb006`へ引き継ぐ。
+- 2026-12-22再開：最新main（`2050112`）と継続ブランチを確認し、AGENTS.md / GAME_SPEC.md / TASKS.md / STATUS.md / CHANGELOG.mdを読み込み。BB-007の実装を継続ブランチへ追加。
+- BB-007実装：無敵スター（10秒）、爆速ボール（8秒・1.5倍）、セーフティシールド（15秒・1回反射）、専用Canvasアイコン/HUD/ルール説明、残球回復、被弾後1秒の全ボール無敵を追加。新規ゲーム・次面開始で一時効果をリセット。
+- 静的検証：`node --check` 成功、`git diff --check` 成功、参照素材の欠落なし。
+- ヘッドレスブラウザ検証：Playwrightを`headless:true`で起動したが、Chromiumが`MachPortRendezvousServer ... Permission denied`でSIGTRAP終了。GUIブラウザ、全画面化、フォーカス移動は行っていないため、BB-005 / BB-006 / BB-007の実ブラウザ合格条件は未確認。
+- 2026-12-22 PR引き継ぎ検証：Chromiumを再試行し、Playwright内のFirefox/WebKitも`headless:true`で試行。ChromiumはMachPort権限制限、Firefox/WebKitはSIGABRT/Abort trapで終了。GUIブラウザは使用していない。
+- 2026-12-22静的受け入れチェック：BB-007の定数（10秒 / 8秒 / 15秒 / 1.5倍）、残球回復、被弾後無敵の実装参照を確認。`node --check`、`git diff --check`、素材参照チェックは成功。
+- GitHub Actions実ブラウザ検証：Ubuntu 24.04 + Playwright ChromiumでBB-005〜BB-007を検証。物語28秒完走後のレイヤー消去、スマホ操作バー、ゲーム開始とボール移動、BB-006の誘拐中無効・猫回復・誘拐失敗、BB-007の各パワーアップ・一時停止タイマー・再取得・残球回復、クリア演出2種・次面遷移、実行時エラーなしを確認。Run `50997612432` 成功。
+- GitHub Actionsの検証コードを`.github/workflows/headless-regression.yml` と `tests/headless-regression.cjs` としてPR #1へ追加。ローカルMacのブラウザは使用していない。
+- GitHub Pages確認：公開URLは現在v0.7.8を配信しており、v0.7.9は未公開。PRレビュー・main統合後の反映確認が必要。
+- レビューPR：#1 `https://github.com/momo-pai/babaa-block-breaker/pull/1`。BB-007実装コミット：`0128c87`。対象ブランチ：`codex/cloud-handoff-20261218-bb006`。
 
 ## 更新テンプレート
 日付 / 担当 / 対象タスク / 実装内容 / コミット・ブランチ / 検証結果 / 未確認・問題 / 次の作業。
