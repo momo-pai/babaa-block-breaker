@@ -144,7 +144,7 @@ async function main() {
     const shieldStillVisible = JSON.parse(await readGame(desktop, 'JSON.stringify({timer:shieldTimer,used:shieldUsed})'));
     assert(shieldStillVisible.timer > 14 && !shieldStillVisible.used, 'BB-008: shield was consumed immediately after acquisition');
 
-    await readGame(desktop, "state='play'; activatePower('star');");
+    await readGame(desktop, "startNewGame(); state='play'; activatePower('star');");
     await desktop.locator('#quickPause').click();
     const pausedStar = Number(await readGame(desktop, 'starTimer'));
     await desktop.waitForTimeout(1100);
