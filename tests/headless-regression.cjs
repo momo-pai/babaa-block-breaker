@@ -24,7 +24,7 @@ async function main() {
     assert(await desktop.locator('.version').textContent() === 'VER. 0.7.9', 'desktop version is not v0.7.9');
     const desktopStory = await desktop.locator('#storyText').evaluate((el) => ({
       duration: getComputedStyle(el).animationDuration,
-      transform: getComputedStyle(el.parentElement.parentElement).transform,
+      transform: getComputedStyle(el.parentElement).transform,
     }));
     assert(desktopStory.duration === '48s', `desktop crawl duration changed unexpectedly: ${desktopStory.duration}`);
     assert(desktopStory.transform !== 'none', 'desktop crawl has no perspective transform');
@@ -85,7 +85,7 @@ async function main() {
     const titleBox = await mobile.locator('#titleScreen').boundingBox();
     const mobileStory = await mobile.locator('#storyText').evaluate((el) => ({
       duration: getComputedStyle(el).animationDuration,
-      transform: getComputedStyle(el.parentElement.parentElement).transform,
+      transform: getComputedStyle(el.parentElement).transform,
       lineHeight: getComputedStyle(el).lineHeight,
     }));
     assert(titleBox.height <= 852, 'mobile title does not fit in one viewport');
