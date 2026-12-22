@@ -303,7 +303,7 @@ function switchBgm(track){const spec=BGM_TRACKS[track];if(!spec)return;const tok
 function pauseBgm(){bgmPaused=true;clearBgmFade();if(bgmAudio)bgmAudio.pause()}
 function resumeBgm(){bgmPaused=false;if(bgmAudio)playBgm();else if(bgmTrack)switchBgm(bgmTrack)}
 function stopBgm(){const token=++bgmToken;clearBgmFade();const old=bgmAudio;const finish=()=>{if(token!==bgmToken)return;if(old)old.pause();if(old)old.currentTime=0;bgmAudio=null;bgmTrack=''};if(old&&!old.paused)fadeBgmTo(0,360,finish);else finish()}
-function setBgmVolume(value){bgmVolume=Math.max(0,Math.min(1,Number(value)));localStorage.setItem('babaa-bgm-volume',String(Math.round(bgmVolume*100)));if(bgmAudio)bgmAudio.volume=bgmLevel()}
+function setBgmVolume(value){const n=Number(value);bgmVolume=Math.max(0,Math.min(1,n>1?n/100:n));localStorage.setItem('babaa-bgm-volume',String(Math.round(bgmVolume*100)));if(bgmAudio)bgmAudio.volume=bgmLevel()}
 function toggleBgmMute(){bgmMuted=!bgmMuted;localStorage.setItem('babaa-bgm-muted',bgmMuted?'1':'0');if(bgmAudio)bgmAudio.volume=bgmLevel();syncBgmUI()}
 function requestGameFullscreen(){const el=document.documentElement;if(document.fullscreenElement||!el.requestFullscreen) return; if(window.innerWidth<900){el.requestFullscreen().catch(()=>{})}}
 function enterPlayLayout(){document.body.classList.remove('game-ended');document.body.classList.remove('menu-open');document.querySelector('.play-toolbar').hidden=false;document.body.classList.add('playing');document.getElementById('gameWrap').hidden=false;document.getElementById('ranking').hidden=true;document.getElementById('titleScreen').hidden=true;window.scrollTo(0,0)}
