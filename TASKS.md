@@ -75,4 +75,4 @@
 ## Codex Cloud引き継ぎ
 - 継続ブランチ：`codex/cloud-handoff-20261218-bb006`
 - 安全な基点：`main` / `origin/main` `2050112`（BB-007のタスク追加まで。ゲーム本体は未変更）
-- BB-005〜BB-007のヘッドレスブラウザ回帰テストはGitHub Actions Ubuntu 24.04で完了。PR #1はレビュー中で、mainへは未マージ。
+- BB-005〜BB-007のヘッドレスブラウザ回帰テストはGitHub Actions Ubuntu 24.04で完了。PR #1は`bf4fb5b`でmainへマージ済み、公開URLのv0.7.9反映も確認済み。

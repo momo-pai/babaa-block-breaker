@@ -2,15 +2,15 @@
 
 更新日：2026-12-22
 リポジトリ：momo-pai/babaa-block-breaker
-確認した main のゲームバージョン：v0.7.8（BB-007実装前のmain。作業ブランチはv0.7.9）
-ゲーム本体の確認時コミット：b679d20（BB-006実装）
+確認した main のゲームバージョン：v0.7.9
+ゲーム本体の確認時コミット：bf4fb5b（PR #1マージ）
 
 ## Codex Cloud引き継ぎ情報
 - 安全な公開基点：`main` / `origin/main` `2050112`
 - 継続ブランチ：`codex/cloud-handoff-20261218-bb006`
 - 取得時点の作業ツリー：未コミット・未追跡ファイルなし。
-- mainへ直接追加していない作業：PR #1のレビュー待ち。mainへのマージは未実施。
-- BB-005〜BB-007のヘッドレスChrome回帰検証はGitHub Actions Ubuntu 24.04で完了。
+- PR #1をmainへマージ済み。マージコミット：`bf4fb5b`。
+- BB-005〜BB-007のヘッドレスChrome回帰検証はGitHub Actions Ubuntu 24.04で完了。今後もpush時の自動テストを継続する。
 
 ## 作業状況
 - ジプ：共通管理ドキュメントを初期化。
@@ -24,7 +24,7 @@
 - BB-007：無敵スター・爆速ボール・セーフティシールド、ステージクリア時の残球回復、通常被弾後の全ボール無敵時間を実装。Ubuntu 24.04ヘッドレスChromiumで完了確認。
 
 ## 確認待ち
-- GitHub Pages：mainへのpushは完了。確認時点では公開URLがまだv0.7.5を返しており、Pagesのデプロイ反映待ち。
+- GitHub Pages：mainのv0.7.9を公開済み。
 - スマートフォン実機でのタッチ操作バー表示・操作確認。
 - クリア2種を実際のゲーム進行で再生する実機確認。
 - 全国オンラインランキング、BGM。
@@ -53,7 +53,9 @@
 - 2026-12-22静的受け入れチェック：BB-007の定数（10秒 / 8秒 / 15秒 / 1.5倍）、残球回復、被弾後無敵の実装参照を確認。`node --check`、`git diff --check`、素材参照チェックは成功。
 - GitHub Actions実ブラウザ検証：Ubuntu 24.04 + Playwright ChromiumでBB-005〜BB-007を検証。物語28秒完走後のレイヤー消去、スマホ操作バー、ゲーム開始とボール移動、BB-006の誘拐中無効・猫回復・誘拐失敗、BB-007の各パワーアップ・一時停止タイマー・再取得・残球回復、クリア演出2種・次面遷移、実行時エラーなしを確認。Run `50997612432` 成功。
 - GitHub Actionsの検証コードを`.github/workflows/headless-regression.yml` と `tests/headless-regression.cjs` としてPR #1へ追加。ローカルMacのブラウザは使用していない。
-- GitHub Pages確認：公開URLは現在v0.7.8を配信しており、v0.7.9は未公開。PRレビュー・main統合後の反映確認が必要。
+- GitHub Pages確認：デプロイRun `51001519150`成功後、公開URLからv0.7.9を取得。
+- PR #1確認：先頭コミット`0293d7d`、Playwright成功Run `50997983103`、`mergeStateStatus=CLEAN`を確認してから`bf4fb5b`でmainへマージ。
+- 公開URL向けヘッドレス確認：Run `51001770671`でバージョン表示、ゲーム開始、スマホ操作バーを確認。今後もpush時の自動回帰テストを継続する。
 - レビューPR：#1 `https://github.com/momo-pai/babaa-block-breaker/pull/1`。BB-007実装コミット：`0128c87`。対象ブランチ：`codex/cloud-handoff-20261218-bb006`。
 
 ## 更新テンプレート

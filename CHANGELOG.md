@@ -6,7 +6,8 @@
 - スター中と通常被弾直後1秒間のババア被弾を無効化。被弾直後は全ボール共通で点滅表示し、UFO誘拐中の既存BB-006判定を維持。
 - ステージクリア時に残球を1個回復（上限3）。新規ゲーム・次ステージ開始時に一時効果をリセット。
 - BB-005 / BB-006の回帰検証とBB-007のヘッドレス実ブラウザ検証結果はSTATUS.mdに記録する。
-- GitHub Actions Ubuntu 24.04 + Playwright ChromiumでBB-005〜BB-007の実ブラウザ回帰検証に成功。PR #1でレビュー中（main未マージ）。
+- GitHub Actions Ubuntu 24.04 + Playwright ChromiumでBB-005〜BB-007の実ブラウザ回帰検証に成功。PR #1を`bf4fb5b`でmainへマージし、GitHub Pagesへv0.7.9を公開。
+- 公開URLに対するヘッドレス起動確認をRun `51001770671`で実施。push時の自動回帰テストは`.github/workflows/headless-regression.yml`で継続する。
 
 ## Codex Cloud引き継ぎ — 2026-12-18
 - 最新mainを`2050112`まで取得し、作業ツリーに未コミット・未追跡ファイルがないことを確認。
