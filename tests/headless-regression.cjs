@@ -28,7 +28,7 @@ async function main() {
       if (message.type() === 'error') errors.push(`desktop console: ${message.text()}`);
     });
     await desktop.goto(baseUrl, { waitUntil: 'networkidle' });
-    assert(await desktop.locator('.version').textContent() === 'VER. 0.9.0', 'desktop version is not v0.9.0');
+    assert(await desktop.locator('.version').textContent() === 'VER. 0.10.0', 'desktop version is not v0.10.0');
     const desktopStory = await desktop.locator('#storyText').evaluate((el) => ({
       duration: getComputedStyle(el).animationDuration,
       transform: getComputedStyle(el.parentElement).transform,
@@ -39,6 +39,13 @@ async function main() {
     await desktop.waitForTimeout(400);
     assert(await desktop.locator('#storyText').isVisible(), 'desktop story is not visible within 0.5 seconds');
     await desktop.locator('#storyWindow').screenshot({ path: '/tmp/bb008-desktop-story-0.4s.png' });
+    assert((await desktop.locator('.story-tools button').allTextContents()).join('|') === '物語を非表示|物語を一時停止|最初から', 'BB-011: story controls are not ordered hide, pause, replay');
+    await desktop.locator('#storyHide').click();
+    assert(!(await desktop.locator('#storyWindow').isVisible()), 'BB-011: story window remained visible after hide');
+    assert(await desktop.locator('#storyHide').textContent() === '物語を表示', 'BB-011: hide button did not become show button');
+    await desktop.locator('#storyHide').click();
+    assert(await desktop.locator('#storyWindow').isVisible(), 'BB-011: story window did not return after show');
+    assert(await desktop.locator('#storyHide').textContent() === '物語を非表示', 'BB-011: show button did not return to hide label');
     const wideDesktop = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     wideDesktop.on('pageerror', (error) => errors.push(`wide desktop pageerror: ${error.message}`));
     await wideDesktop.goto(baseUrl, { waitUntil: 'networkidle' });
@@ -180,6 +187,24 @@ async function main() {
     const shieldStillVisible = JSON.parse(await readGame(desktop, 'JSON.stringify({timer:shieldTimer,used:shieldUsed})'));
     assert(shieldStillVisible.timer > 14 && !shieldStillVisible.used, 'BB-008: shield was consumed immediately after acquisition');
 
+    const bb011FallingStar = JSON.parse(await readGame(desktop, `(() => {
+      state='play'; ufo=null; blocks=[{x:20,y:120,w:60,h:24,r:0}]; pad=320; pyPad=650; old={x:320,y:250,d:1}; balls=[ball(320,300,0,0)]; starTimer=0; speedTimer=0; shieldTimer=0; shieldUsed=false;
+      items=[{x:pad,y:pyPad-85,pulse:0,type:'star',powerAssigned:true}]; let steps=0; while(items.length&&steps<12){update(.1);steps++} draw(); const p=g.getImageData(Math.round(old.x+33),Math.round(old.y-8),1,1).data;
+      return JSON.stringify({steps,items:items.length,starTimer,starPixel:[...p]});
+    })()`));
+    await desktop.screenshot({ path: '/tmp/bb011-star-falling-collected.png' });
+    assert(bb011FallingStar.items === 0 && bb011FallingStar.starTimer > 8, `BB-011: falling star was not collected at paddle boundary: ${JSON.stringify(bb011FallingStar)}`);
+    assert(bb011FallingStar.starPixel.some((value, index) => index < 3 && value > 80), `BB-011: collected star glow was not visible on Canvas: ${JSON.stringify(bb011FallingStar.starPixel)}`);
+
+    const bb011FallingShield = JSON.parse(await readGame(desktop, `(() => {
+      state='play'; ufo=null; blocks=[{x:20,y:120,w:60,h:24,r:0}]; pad=320; pyPad=650; balls=[ball(320,300,0,0)]; starTimer=0; speedTimer=0; shieldTimer=0; shieldUsed=false;
+      items=[{x:pad,y:pyPad-85,pulse:0,type:'shield',powerAssigned:true}]; let steps=0; while(items.length&&steps<12){update(.1);steps++} draw(); const p=g.getImageData(320,SHIELD_Y+5,1,1).data;
+      return JSON.stringify({steps,items:items.length,shieldTimer,shieldUsed,shieldPixel:[...p]});
+    })()`));
+    await desktop.screenshot({ path: '/tmp/bb011-shield-falling-collected.png' });
+    assert(bb011FallingShield.items === 0 && bb011FallingShield.shieldTimer > 14 && !bb011FallingShield.shieldUsed, `BB-011: falling shield collection or persistence failed: ${JSON.stringify(bb011FallingShield)}`);
+    assert(bb011FallingShield.shieldPixel[2] > bb011FallingShield.shieldPixel[0] && bb011FallingShield.shieldPixel[2] > 90, `BB-011: collected shield was not visible on Canvas: ${JSON.stringify(bb011FallingShield.shieldPixel)}`);
+
     await readGame(desktop, "startNewGame(); state='play'; activatePower('star');");
     await desktop.locator('#quickPause').click();
     const pausedStar = Number(await readGame(desktop, 'starTimer'));
@@ -239,6 +264,10 @@ async function main() {
     assert(mobileStory.transform !== 'none', 'mobile crawl has no perspective transform');
     await mobile.waitForTimeout(600);
     assert(await mobile.locator('#storyText').isVisible(), 'mobile story is not visible within 0.5 seconds');
+    await mobile.locator('#storyHide').click();
+    assert(!(await mobile.locator('#storyWindow').isVisible()) && await mobile.locator('#storyHide').textContent() === '物語を表示', 'BB-011: mobile story hide button failed');
+    await mobile.locator('#storyHide').click();
+    assert(await mobile.locator('#storyWindow').isVisible() && await mobile.locator('#storyHide').textContent() === '物語を非表示', 'BB-011: mobile story show button failed');
     await mobile.locator('#titleStart').click();
     await mobile.waitForTimeout(700);
     assert(await mobile.locator('#touchRail').isVisible(), 'mobile touch rail is missing after start');
