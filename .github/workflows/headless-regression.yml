@@ -12,6 +12,7 @@ on:
     branches:
       - codex/cloud-handoff-20261218-bb006
       - 'codex/bb008-*'
+      - 'codex/bb009-*'
   pull_request:
     branches:
       - main
@@ -36,12 +37,14 @@ jobs:
       - name: Start local server
         if: ${{ !inputs.test_url }}
         run: python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/babaa-http.log 2>&1 &
-      - name: Run BB-005 to BB-008 regression
+      - name: Run BB-005 to BB-009 regression
         run: node tests/headless-regression.cjs
-      - name: Save BB-008 screenshots
+      - name: Save BB-008 and BB-009 screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: bb008-headless-screenshots
-          path: /tmp/bb008-*.png
+          name: bb009-headless-screenshots
+          path: |
+            /tmp/bb008-*.png
+            /tmp/bb009-*.png
           if-no-files-found: ignore
