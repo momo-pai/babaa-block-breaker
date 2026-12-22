@@ -14,6 +14,7 @@ on:
       - 'codex/bb008-*'
       - 'codex/bb009-*'
       - 'codex/bb010-*'
+      - 'codex/bb012-*'
   pull_request:
     branches:
       - main
@@ -38,7 +39,7 @@ jobs:
       - name: Start local server
         if: ${{ !inputs.test_url }}
         run: python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/babaa-http.log 2>&1 &
-      - name: Run BB-005 to BB-011 regression
+      - name: Run BB-005 to BB-012 regression
         run: node tests/headless-regression.cjs
       - name: Save BB-008 and BB-009 screenshots
         if: always()
