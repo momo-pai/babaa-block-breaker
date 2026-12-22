@@ -66,7 +66,7 @@ async function main() {
     assert(bb006RecoveryState.abductState === 'abduct', 'BB-006: abduction timeout did not enter failure state');
 
     const bb007 = await readGame(desktop, `(() => {
-      state='play'; ufo=null; hits=0; hitInvuln=0; starTimer=0; speedTimer=0; shieldTimer=0; shieldUsed=false;
+      state='play'; ufo=null; hits=0; cat=0; hitInvuln=0; starTimer=0; speedTimer=0; shieldTimer=0; shieldUsed=false;
       blocks=[{x:20,y:120,w:60,h:24,r:0}];
       activatePower('star');
       const starNoHit=ball(old.x,old.y,0,0); starNoHit.lock=0; balls=[starNoHit]; update(.01); const starHits=hits;
