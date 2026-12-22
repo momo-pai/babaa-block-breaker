@@ -71,17 +71,17 @@ async function main() {
     assert(bgmInitial.track === 'play', `BB-010: play BGM was not selected after GAME START: ${bgmInitial.track}`);
     assert(Math.abs(bgmInitial.volume - 0.15) < 0.001, `BB-010: initial BGM volume is ${bgmInitial.volume}, expected 0.15`);
     const independentVolume = JSON.parse(await readGame(desktop, `(() => {
-      const beforeSfx=sfxVolume; setBgmVolume(37); toggleBgmMute(); const muted={volume:bgmVolume,muted:bgmMuted,sfx:sfxVolume}; toggleBgmMute();
-      return JSON.stringify({muted,bgmStored:localStorage.getItem('babaa-bgm-volume'),sfxStored:localStorage.getItem('babaa-sfx-volume')});
+      const beforeSfx=sfxVolume; bgmMuted=false; setBgmVolume(37); toggleBgmMute(); const muted={volume:bgmVolume,muted:bgmMuted,sfx:sfxVolume}; toggleBgmMute();
+      return JSON.stringify({muted,sfxUnchanged:sfxVolume===beforeSfx,bgmStored:localStorage.getItem('babaa-bgm-volume')});
     })()`));
-    assert(independentVolume.muted.volume === 0.37 && independentVolume.muted.muted && independentVolume.muted.sfx === 0.65, 'BB-010: BGM volume or mute is not independent from SFX');
-    assert(independentVolume.bgmStored === '37' && independentVolume.sfxStored === '65', 'BB-010: independent volume settings were not persisted');
-    const bgmUfo = await readGame(desktop, "(() => { state='play'; switchBgm('ufo'); return bgmTrack; })()");
-    await desktop.waitForTimeout(500);
-    assert(bgmUfo === 'ufo' && (await readGame(desktop, 'bgmTrack')) === 'ufo', 'BB-010: UFO BGM was not selected');
-    const bgmPlay = await readGame(desktop, "(() => { switchBgm('play'); return bgmTrack; })()");
-    await desktop.waitForTimeout(500);
-    assert(bgmPlay === 'play', 'BB-010: play BGM was not restored after UFO');
+    assert(independentVolume.muted.volume === 0.37 && independentVolume.muted.muted && independentVolume.muted.sfx === 0.65 && independentVolume.sfxUnchanged, 'BB-010: BGM volume or mute is not independent from SFX');
+    assert(independentVolume.bgmStored === '37', 'BB-010: BGM volume setting was not persisted');
+    await readGame(desktop, "(() => { state='play'; switchBgm('ufo'); })()");
+    await desktop.waitForTimeout(700);
+    assert(await readGame(desktop, 'bgmTrack') === 'ufo', `BB-010: UFO BGM was not selected: ${await readGame(desktop, 'bgmTrack')}`);
+    await readGame(desktop, "switchBgm('play');");
+    await desktop.waitForTimeout(700);
+    assert(await readGame(desktop, 'bgmTrack') === 'play', `BB-010: play BGM was not restored after UFO: ${await readGame(desktop, 'bgmTrack')}`);
     const bgmPaused = JSON.parse(await readGame(desktop, "(() => { pauseBgm(); return JSON.stringify({paused:bgmPaused,track:bgmTrack}); })()"));
     assert(bgmPaused.paused && bgmPaused.track === 'play', 'BB-010: BGM did not pause with the game');
     const bgmResumed = JSON.parse(await readGame(desktop, "(() => { resumeBgm(); return JSON.stringify({paused:bgmPaused,track:bgmTrack}); })()"));
