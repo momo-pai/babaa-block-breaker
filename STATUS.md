@@ -34,6 +34,12 @@
 
 ## 今回の検証
 
+### BB-012作業中（2026-12-22）
+- Issue #8を確認。タイトルのBGM直置き操作を削除し、設定モーダルへ操作感度・効果音音量／ミュート・BGM音量／ミュートを集約する実装を開始。
+- BGMの曲切替・フェード・一時停止復帰をWeb Audio APIのGainNodeで制御し、現在の音量・ミュート・SFX独立性を即時反映する。既存のBGM localStorageキーを維持する。
+- `index.html` とREADMEのバージョンをv0.10.1へ更新。GitHub ActionsのBB-005〜011回帰テストへ、PC・スマホ設定UI、GainNode値、ミュート、保存を検証するBB-012ケースを追加。
+- 実装・Actions検証・レビューPR作成前のため、最終合否と公開状況は未確定。GUI起動・全画面表示・フォーカス移動は行わない。
+
 ### v0.10.0公開完了（2026-12-22）
 - PR #6（BB-010 / BB-011）の最新コミット `9dbab81` を確認し、push・pull_request双方のPlaywright headlessチェック（Runs `51033156917` / `51033170887`）成功後、マージコミット `d7e5de4` でmainへマージ。
 - GitHub PagesデプロイRun `51034250583`成功。公開URL `https://momo-pai.github.io/babaa-block-breaker/` を対象にしたGitHub Actions Run `51034488860`成功。v0.10.0表示、タイトルからGAME START、BB-005〜011回帰、物語操作、スター／シールド実取得とCanvas表示、実行時エラーなしを確認。
