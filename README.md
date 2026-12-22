@@ -21,7 +21,7 @@ sed -n '/<script>/,/<\/script>/p' index.html | sed '1d;$d' > /tmp/babaa-block-br
 node --check /tmp/babaa-block-breaker.js
 ```
 
-現在のバージョンは v0.8.1 です。更新時はタイトル表示、HTMLコメント、READMEの記載を同時に変更してください。
+現在のバージョンは v0.10.0 です。更新時はタイトル表示、HTMLコメント、READMEの記載を同時に変更してください。
 
 ## 公開先
 

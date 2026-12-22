@@ -17,15 +17,18 @@ async function main() {
   try {
     const desktop = await browser.newPage({ viewport: { width: 1280, height: 720 } });
     let iteRequested = false;
+    const bgmRequested = new Set();
     desktop.on('request', (request) => {
       if (request.url().endsWith('/assets/sfx/ite.wav')) iteRequested = true;
+      const match = request.url().match(/\/assets\/bgm\/([^/?#]+)/);
+      if (match) bgmRequested.add(match[1]);
     });
     desktop.on('pageerror', (error) => errors.push(`desktop pageerror: ${error.message}`));
     desktop.on('console', (message) => {
       if (message.type() === 'error') errors.push(`desktop console: ${message.text()}`);
     });
     await desktop.goto(baseUrl, { waitUntil: 'networkidle' });
-    assert(await desktop.locator('.version').textContent() === 'VER. 0.8.1', 'desktop version is not v0.8.1');
+    assert(await desktop.locator('.version').textContent() === 'VER. 0.10.0', 'desktop version is not v0.10.0');
     const desktopStory = await desktop.locator('#storyText').evaluate((el) => ({
       duration: getComputedStyle(el).animationDuration,
       transform: getComputedStyle(el.parentElement).transform,
@@ -36,6 +39,13 @@ async function main() {
     await desktop.waitForTimeout(400);
     assert(await desktop.locator('#storyText').isVisible(), 'desktop story is not visible within 0.5 seconds');
     await desktop.locator('#storyWindow').screenshot({ path: '/tmp/bb008-desktop-story-0.4s.png' });
+    assert((await desktop.locator('.story-tools button').allTextContents()).join('|') === '物語を非表示|物語を一時停止|最初から', 'BB-011: story controls are not ordered hide, pause, replay');
+    await desktop.locator('#storyHide').click();
+    assert(!(await desktop.locator('#storyWindow').isVisible()), 'BB-011: story window remained visible after hide');
+    assert(await desktop.locator('#storyHide').textContent() === '物語を表示', 'BB-011: hide button did not become show button');
+    await desktop.locator('#storyHide').click();
+    assert(await desktop.locator('#storyWindow').isVisible(), 'BB-011: story window did not return after show');
+    assert(await desktop.locator('#storyHide').textContent() === '物語を非表示', 'BB-011: show button did not return to hide label');
     const wideDesktop = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     wideDesktop.on('pageerror', (error) => errors.push(`wide desktop pageerror: ${error.message}`));
     await wideDesktop.goto(baseUrl, { waitUntil: 'networkidle' });
@@ -63,6 +73,39 @@ async function main() {
     assert(initialState.x !== movedState.x || initialState.y !== movedState.y, 'ball did not move after GAME START');
     assert(movedState.blocks <= initialState.blocks, 'block count increased during play');
     assert(iteRequested, 'BB-009: いてっ voice asset was not requested during game startup');
+
+    const bgmInitial = JSON.parse(await readGame(desktop, 'JSON.stringify({track:bgmTrack,volume:bgmVolume,muted:bgmMuted,sfx:sfxVolume})'));
+    assert(bgmInitial.track === 'play', `BB-010: play BGM was not selected after GAME START: ${bgmInitial.track}`);
+    assert(Math.abs(bgmInitial.volume - 0.15) < 0.001, `BB-010: initial BGM volume is ${bgmInitial.volume}, expected 0.15`);
+    const independentVolume = JSON.parse(await readGame(desktop, `(() => {
+      const beforeSfx=sfxVolume; bgmMuted=false; setBgmVolume(37); toggleBgmMute(); const muted={volume:bgmVolume,muted:bgmMuted,sfx:sfxVolume}; toggleBgmMute();
+      return JSON.stringify({muted,sfxUnchanged:sfxVolume===beforeSfx,bgmStored:localStorage.getItem('babaa-bgm-volume')});
+    })()`));
+    assert(independentVolume.muted.volume === 0.37 && independentVolume.muted.muted && independentVolume.muted.sfx === 0.65 && independentVolume.sfxUnchanged, `BB-010: BGM volume or mute is not independent from SFX: ${JSON.stringify(independentVolume)}`);
+    assert(independentVolume.bgmStored === '37', `BB-010: BGM volume setting was not persisted: ${JSON.stringify(independentVolume)}`);
+    await readGame(desktop, "(() => { state='play'; switchBgm('ufo'); })()");
+    await desktop.waitForTimeout(700);
+    assert(await readGame(desktop, 'bgmTrack') === 'ufo', `BB-010: UFO BGM was not selected: ${await readGame(desktop, 'bgmTrack')}`);
+    await readGame(desktop, "switchBgm('play');");
+    await desktop.waitForTimeout(700);
+    assert(await readGame(desktop, 'bgmTrack') === 'play', `BB-010: play BGM was not restored after UFO: ${await readGame(desktop, 'bgmTrack')}`);
+    const bgmPaused = JSON.parse(await readGame(desktop, "(() => { pauseBgm(); return JSON.stringify({paused:bgmPaused,track:bgmTrack}); })()"));
+    assert(bgmPaused.paused && bgmPaused.track === 'play', 'BB-010: BGM did not pause with the game');
+    const bgmResumed = JSON.parse(await readGame(desktop, "(() => { resumeBgm(); return JSON.stringify({paused:bgmPaused,track:bgmTrack}); })()"));
+    assert(!bgmResumed.paused && bgmResumed.track === 'play', 'BB-010: BGM did not resume from the same track');
+    await readGame(desktop, "startClear();");
+    await desktop.waitForTimeout(500);
+    assert(await readGame(desktop, 'bgmTrack') === 'clear', 'BB-010: clear BGM was not selected');
+    await readGame(desktop, "next();");
+    await desktop.waitForTimeout(500);
+    assert(await readGame(desktop, 'bgmTrack') === 'play', 'BB-010: next stage did not restore play BGM');
+    await readGame(desktop, "end('ボール切れ！');");
+    await desktop.waitForTimeout(500);
+    assert(await readGame(desktop, "JSON.stringify({track:bgmTrack,audio:bgmAudio===null})") === '{"track":"","audio":true}', 'BB-010: game over did not stop BGM');
+    await readGame(desktop, "showTitleScreen();");
+    await desktop.waitForTimeout(500);
+    assert(await readGame(desktop, 'bgmTrack') === 'title', 'BB-010: title BGM was not restored');
+    assert(['battle-of-grandma.mp3','abduction-panic.mp3','grandma-saved.mp3','midnight-farm.mp3'].every((name) => bgmRequested.has(name)), `BB-010: missing BGM requests: ${[...bgmRequested].join(',')}`);
 
     const ballOut = await readGame(desktop, `(() => {
       state='play'; life=1; blocks=[{x:20,y:120,w:60,h:24,r:0}]; ufo=null; balls=[ball(320,H+30,0,100)]; update(.01); draw();
@@ -144,6 +187,24 @@ async function main() {
     const shieldStillVisible = JSON.parse(await readGame(desktop, 'JSON.stringify({timer:shieldTimer,used:shieldUsed})'));
     assert(shieldStillVisible.timer > 14 && !shieldStillVisible.used, 'BB-008: shield was consumed immediately after acquisition');
 
+    const bb011FallingStar = JSON.parse(await readGame(desktop, `(() => {
+      state='play'; ufo=null; blocks=[{x:20,y:120,w:60,h:24,r:0}]; pad=320; pyPad=650; old={x:320,y:250,d:1}; balls=[ball(320,300,0,0)]; starTimer=0; speedTimer=0; shieldTimer=0; shieldUsed=false;
+      items=[{x:pad,y:pyPad-85,pulse:0,type:'star',powerAssigned:true}]; let steps=0; while(items.length&&steps<12){update(.1);steps++} draw(); const p=g.getImageData(Math.round(old.x+33),Math.round(old.y-8),1,1).data;
+      return JSON.stringify({steps,items:items.length,starTimer,starPixel:[...p]});
+    })()`));
+    await desktop.screenshot({ path: '/tmp/bb011-star-falling-collected.png' });
+    assert(bb011FallingStar.items === 0 && bb011FallingStar.starTimer > 8, `BB-011: falling star was not collected at paddle boundary: ${JSON.stringify(bb011FallingStar)}`);
+    assert(bb011FallingStar.starPixel.some((value, index) => index < 3 && value > 80), `BB-011: collected star glow was not visible on Canvas: ${JSON.stringify(bb011FallingStar.starPixel)}`);
+
+    const bb011FallingShield = JSON.parse(await readGame(desktop, `(() => {
+      state='play'; ufo=null; blocks=[{x:20,y:120,w:60,h:24,r:0}]; pad=320; pyPad=650; balls=[ball(320,300,0,0)]; starTimer=0; speedTimer=0; shieldTimer=0; shieldUsed=false;
+      items=[{x:pad,y:pyPad-85,pulse:0,type:'shield',powerAssigned:true}]; let steps=0; while(items.length&&steps<12){update(.1);steps++} draw(); const p=g.getImageData(320,SHIELD_Y+5,1,1).data;
+      return JSON.stringify({steps,items:items.length,shieldTimer,shieldUsed,shieldPixel:[...p]});
+    })()`));
+    await desktop.screenshot({ path: '/tmp/bb011-shield-falling-collected.png' });
+    assert(bb011FallingShield.items === 0 && bb011FallingShield.shieldTimer > 14 && !bb011FallingShield.shieldUsed, `BB-011: falling shield collection or persistence failed: ${JSON.stringify(bb011FallingShield)}`);
+    assert(bb011FallingShield.shieldPixel[2] > bb011FallingShield.shieldPixel[0] && bb011FallingShield.shieldPixel[2] > 90, `BB-011: collected shield was not visible on Canvas: ${JSON.stringify(bb011FallingShield.shieldPixel)}`);
+
     await readGame(desktop, "startNewGame(); state='play'; activatePower('star');");
     await desktop.locator('#quickPause').click();
     const pausedStar = Number(await readGame(desktop, 'starTimer'));
@@ -203,6 +264,10 @@ async function main() {
     assert(mobileStory.transform !== 'none', 'mobile crawl has no perspective transform');
     await mobile.waitForTimeout(600);
     assert(await mobile.locator('#storyText').isVisible(), 'mobile story is not visible within 0.5 seconds');
+    await mobile.locator('#storyHide').click();
+    assert(!(await mobile.locator('#storyWindow').isVisible()) && await mobile.locator('#storyHide').textContent() === '物語を表示', 'BB-011: mobile story hide button failed');
+    await mobile.locator('#storyHide').click();
+    assert(await mobile.locator('#storyWindow').isVisible() && await mobile.locator('#storyHide').textContent() === '物語を非表示', 'BB-011: mobile story show button failed');
     await mobile.locator('#titleStart').click();
     await mobile.waitForTimeout(700);
     assert(await mobile.locator('#touchRail').isVisible(), 'mobile touch rail is missing after start');
