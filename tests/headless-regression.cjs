@@ -119,13 +119,14 @@ async function main() {
     assert(starPixelA !== starPixelB, 'BB-008: star glow color did not change on Canvas');
     const shieldVisual = await readGame(desktop, `(() => {
       starTimer=0; shieldTimer=0; shieldUsed=false; items=[{x:pad,y:pyPad,pulse:0,type:'shield'}]; balls=[ball(pad,630,0,0)]; update(.016);
-      const p=g.getImageData(320,SHIELD_Y+5,1,1).data;
-      return JSON.stringify({shieldCollected:shieldTimer>14,itemsAfterShield:items.length,pixel:[...p]});
+      return JSON.stringify({shieldCollected:shieldTimer>14,itemsAfterShield:items.length});
     })()`);
     const shieldVisualState = JSON.parse(shieldVisual);
+    await desktop.waitForTimeout(80);
+    const shieldPixel = JSON.parse(await readGame(desktop, '(() => { draw(); const p=g.getImageData(320,SHIELD_Y+5,1,1).data; return JSON.stringify([...p]); })()'));
     await desktop.screenshot({ path: '/tmp/bb008-shield-acquired.png' });
     assert(shieldVisualState.shieldCollected && shieldVisualState.itemsAfterShield === 0, 'BB-008: shield was not collected through the item path');
-    assert(shieldVisualState.pixel[2] > shieldVisualState.pixel[0] && shieldVisualState.pixel[2] > 90, 'BB-008: blue shield is not visibly rendered on Canvas');
+    assert(shieldPixel[2] > shieldPixel[0] && shieldPixel[2] > 90, 'BB-008: blue shield is not visibly rendered on Canvas');
     const shieldStillVisible = JSON.parse(await readGame(desktop, 'JSON.stringify({timer:shieldTimer,used:shieldUsed})'));
     assert(shieldStillVisible.timer > 14 && !shieldStillVisible.used, 'BB-008: shield was consumed immediately after acquisition');
 
