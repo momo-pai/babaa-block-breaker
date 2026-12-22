@@ -1,0 +1,115 @@
+const { chromium } = require('playwright');
+
+const baseUrl = process.env.TEST_URL || 'http://127.0.0.1:4173/index.html';
+const failures = [];
+
+function assert(condition, message) {
+  if (!condition) failures.push(message);
+}
+
+async function readGame(page, expression) {
+  return page.evaluate((source) => window.eval(source), expression);
+}
+
+async function main() {
+  const browser = await chromium.launch({ headless: true });
+  const errors = [];
+  try {
+    const desktop = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    desktop.on('pageerror', (error) => errors.push(`desktop pageerror: ${error.message}`));
+    desktop.on('console', (message) => {
+      if (message.type() === 'error') errors.push(`desktop console: ${message.text()}`);
+    });
+    await desktop.goto(baseUrl, { waitUntil: 'networkidle' });
+    assert(await desktop.locator('.version').textContent() === 'VER. 0.7.9', 'desktop version is not v0.7.9');
+    const desktopStory = await desktop.locator('#storyText').evaluate((el) => ({
+      duration: getComputedStyle(el).animationDuration,
+      transform: getComputedStyle(el.parentElement.parentElement).transform,
+    }));
+    assert(desktopStory.duration === '48s', `desktop crawl duration changed unexpectedly: ${desktopStory.duration}`);
+    assert(desktopStory.transform !== 'none', 'desktop crawl has no perspective transform');
+    await desktop.locator('#titleStart').click();
+    await desktop.waitForTimeout(700);
+    assert(await desktop.locator('#gameWrap').isVisible(), 'desktop game did not start');
+    assert(await desktop.locator('#quickPause').isVisible(), 'desktop play toolbar is missing');
+    const initial = await readGame(desktop, 'JSON.stringify({state, x:balls[0]?.x, y:balls[0]?.y, blocks:blocks.length})');
+    await desktop.waitForTimeout(700);
+    const moved = await readGame(desktop, 'JSON.stringify({state, x:balls[0]?.x, y:balls[0]?.y, blocks:blocks.length})');
+    const initialState = JSON.parse(initial);
+    const movedState = JSON.parse(moved);
+    assert(initialState.state === 'play', `desktop state after GAME START: ${initialState.state}`);
+    assert(initialState.x !== movedState.x || initialState.y !== movedState.y, 'ball did not move after GAME START');
+    assert(movedState.blocks <= initialState.blocks, 'block count increased during play');
+
+    const bb006 = await readGame(desktop, `(() => {
+      state='play'; hits=2; starTimer=0; hitInvuln=0;
+      const testBall=ball(old.x,old.y,0,0); testBall.lock=0;
+      ufo={x:old.x,y:110,hp:1,max:1,t:20,total:20};
+      const during=hitrect(testBall,{x:old.x-17,y:old.y-27,w:34,h:54});
+      ufo=null;
+      const after=hitrect(testBall,{x:old.x-17,y:old.y-27,w:34,h:54});
+      return JSON.stringify({during,after,hits});
+    })()`);
+    const bb006State = JSON.parse(bb006);
+    assert(bb006State.during === false, 'BB-006: granny collision remained active during abduction');
+    assert(bb006State.after === true, 'BB-006: granny collision did not return after UFO defeat');
+
+    const bb007 = await readGame(desktop, `(() => {
+      state='play'; ufo=null; hits=0; hitInvuln=0; starTimer=0; speedTimer=0; shieldTimer=0; shieldUsed=false;
+      blocks=[{x:20,y:120,w:60,h:24,r:0}];
+      activatePower('star');
+      const starNoHit=ball(old.x,old.y,0,0); starNoHit.lock=0; balls=[starNoHit]; update(.01); const starHits=hits;
+      balls=[ball(320,300,100,-100)]; activatePower('speed'); const firstSpeed=Math.abs(balls[0].vx); activatePower('speed'); const secondSpeed=Math.abs(balls[0].vx);
+      shieldTimer=15; shieldUsed=false; const shieldBall=ball(320,pyPad+15,0,100); balls=[shieldBall]; update(.01);
+      const shieldState={used:shieldUsed,up:shieldBall.vy<0};
+      starTimer=0; speedTimer=0; shieldTimer=0; shieldUsed=false; setSpeedPower(false);
+      hits=0; hitInvuln=0; const firstHit=ball(old.x,old.y,0,0); firstHit.lock=0; balls=[firstHit]; update(.01); const afterFirst=hits;
+      const secondHit=ball(old.x,old.y,0,0); secondHit.lock=0; balls=[secondHit]; update(.01); const afterSecond=hits;
+      life=1; next(); const life2=life; life=2; next(); const life3=life; life=3; next(); const lifeCap=life;
+      return JSON.stringify({starTimer,starHits,firstSpeed,secondSpeed,shieldState,afterFirst,afterSecond,life2,life3,lifeCap});
+    })()`);
+    const bb007State = JSON.parse(bb007);
+    assert(bb007State.starHits === 0, 'BB-007: star did not prevent granny damage');
+    assert(bb007State.firstSpeed > 0 && bb007State.secondSpeed === bb007State.firstSpeed, 'BB-007: speed power stacked on re-acquisition');
+    assert(bb007State.shieldState.used && bb007State.shieldState.up, 'BB-007: shield did not reflect exactly one downward ball');
+    assert(bb007State.afterFirst === 1 && bb007State.afterSecond === 1, 'BB-007: global post-hit invulnerability failed');
+    assert(bb007State.life2 === 2 && bb007State.life3 === 3 && bb007State.lifeCap === 3, 'BB-007: stage life recovery failed');
+    await desktop.close();
+
+    const mobile = await browser.newPage({ viewport: { width: 393, height: 852 }, isMobile: true, hasTouch: true });
+    mobile.on('pageerror', (error) => errors.push(`mobile pageerror: ${error.message}`));
+    mobile.on('console', (message) => {
+      if (message.type() === 'error') errors.push(`mobile console: ${message.text()}`);
+    });
+    await mobile.goto(baseUrl, { waitUntil: 'networkidle' });
+    const titleBox = await mobile.locator('#titleScreen').boundingBox();
+    const mobileStory = await mobile.locator('#storyText').evaluate((el) => ({
+      duration: getComputedStyle(el).animationDuration,
+      transform: getComputedStyle(el.parentElement.parentElement).transform,
+      lineHeight: getComputedStyle(el).lineHeight,
+    }));
+    assert(titleBox.height <= 852, 'mobile title does not fit in one viewport');
+    assert(mobileStory.duration === '28s', `mobile crawl duration is ${mobileStory.duration}, expected 28s`);
+    assert(mobileStory.transform !== 'none', 'mobile crawl has no perspective transform');
+    await mobile.waitForTimeout(600);
+    assert(await mobile.locator('#storyText').isVisible(), 'mobile story is not visible within 0.5 seconds');
+    await mobile.locator('#titleStart').click();
+    await mobile.waitForTimeout(700);
+    assert(await mobile.locator('#touchRail').isVisible(), 'mobile touch rail is missing after start');
+    assert(await mobile.locator('.play-toolbar').isVisible(), 'mobile play toolbar is missing after start');
+    await mobile.locator('#touchRail').click({ position: { x: 40, y: 10 } });
+    const mobileState = await readGame(mobile, 'JSON.stringify({state, x:pad})');
+    assert(JSON.parse(mobileState).state === 'play', 'mobile rail did not leave game in play state');
+
+    if (errors.length) failures.push(...errors);
+    if (failures.length) throw new Error(failures.join('\n'));
+    console.log('HEADLESS_REGRESSION_OK');
+  } finally {
+    await browser.close();
+  }
+}
+
+main().catch((error) => {
+  console.error(error.message);
+  process.exitCode = 1;
+});
