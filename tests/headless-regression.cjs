@@ -54,6 +54,17 @@ async function main() {
     assert(bb006State.during === false, 'BB-006: granny collision remained active during abduction');
     assert(bb006State.after === true, 'BB-006: granny collision did not return after UFO defeat');
 
+    const bb006Recovery = await readGame(desktop, `(() => {
+      state='play'; ufo=null; blocks=[{x:20,y:120,w:60,h:24,r:0}]; hits=2; cat=12;
+      const catBall=ball(old.x,old.y,0,0); catBall.lock=0; balls=[catBall]; update(.01);
+      const recovered=hits;
+      ufo={x:old.x,y:110,hp:1,max:1,t:.01,total:20}; update(.02);
+      return JSON.stringify({recovered,abductState:state});
+    })()`);
+    const bb006RecoveryState = JSON.parse(bb006Recovery);
+    assert(bb006RecoveryState.recovered === 1, 'BB-006: cat recovery failed in normal collision');
+    assert(bb006RecoveryState.abductState === 'abduct', 'BB-006: abduction timeout did not enter failure state');
+
     const bb007 = await readGame(desktop, `(() => {
       state='play'; ufo=null; hits=0; hitInvuln=0; starTimer=0; speedTimer=0; shieldTimer=0; shieldUsed=false;
       blocks=[{x:20,y:120,w:60,h:24,r:0}];
@@ -74,6 +85,23 @@ async function main() {
     assert(bb007State.shieldState.used && bb007State.shieldState.up, 'BB-007: shield did not reflect exactly one downward ball');
     assert(bb007State.afterFirst === 1 && bb007State.afterSecond === 1, 'BB-007: global post-hit invulnerability failed');
     assert(bb007State.life2 === 2 && bb007State.life3 === 3 && bb007State.lifeCap === 3, 'BB-007: stage life recovery failed');
+
+    await readGame(desktop, "state='play'; activatePower('star');");
+    await desktop.locator('#quickPause').click();
+    const pausedStar = Number(await readGame(desktop, 'starTimer'));
+    await desktop.waitForTimeout(1100);
+    const stillPausedStar = Number(await readGame(desktop, 'starTimer'));
+    await desktop.locator('#quickPause').click();
+    await desktop.waitForTimeout(1100);
+    const runningStar = Number(await readGame(desktop, 'starTimer'));
+    assert(Math.abs(pausedStar - stillPausedStar) < 0.15, 'BB-007: power timer advanced while paused');
+    assert(runningStar < stillPausedStar, 'BB-007: power timer did not advance during play');
+    const powerExpiry = JSON.parse(await readGame(desktop, `(() => {
+      starTimer=.05; update(.1); const expired=starTimer;
+      activatePower('star'); const reacquired=starTimer;
+      return JSON.stringify({expired,reacquired});
+    })()`));
+    assert(powerExpiry.expired === 0 && powerExpiry.reacquired === 10, 'BB-007: power expiration/re-acquisition failed');
     const clearScenes = await readGame(desktop, `(() => {
       state='play'; blocks=[]; ufo=null; Math.random=()=>0.1; startClear();
       const first={type:clearType,state}; clearTime=4.69; return JSON.stringify(first);
