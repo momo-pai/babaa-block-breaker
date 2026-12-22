@@ -17,15 +17,18 @@ async function main() {
   try {
     const desktop = await browser.newPage({ viewport: { width: 1280, height: 720 } });
     let iteRequested = false;
+    const bgmRequested = new Set();
     desktop.on('request', (request) => {
       if (request.url().endsWith('/assets/sfx/ite.wav')) iteRequested = true;
+      const match = request.url().match(/\/assets\/bgm\/([^/?#]+)/);
+      if (match) bgmRequested.add(match[1]);
     });
     desktop.on('pageerror', (error) => errors.push(`desktop pageerror: ${error.message}`));
     desktop.on('console', (message) => {
       if (message.type() === 'error') errors.push(`desktop console: ${message.text()}`);
     });
     await desktop.goto(baseUrl, { waitUntil: 'networkidle' });
-    assert(await desktop.locator('.version').textContent() === 'VER. 0.8.1', 'desktop version is not v0.8.1');
+    assert(await desktop.locator('.version').textContent() === 'VER. 0.9.0', 'desktop version is not v0.9.0');
     const desktopStory = await desktop.locator('#storyText').evaluate((el) => ({
       duration: getComputedStyle(el).animationDuration,
       transform: getComputedStyle(el.parentElement).transform,
@@ -63,6 +66,39 @@ async function main() {
     assert(initialState.x !== movedState.x || initialState.y !== movedState.y, 'ball did not move after GAME START');
     assert(movedState.blocks <= initialState.blocks, 'block count increased during play');
     assert(iteRequested, 'BB-009: いてっ voice asset was not requested during game startup');
+
+    const bgmInitial = JSON.parse(await readGame(desktop, 'JSON.stringify({track:bgmTrack,volume:bgmVolume,muted:bgmMuted,sfx:sfxVolume})'));
+    assert(bgmInitial.track === 'play', `BB-010: play BGM was not selected after GAME START: ${bgmInitial.track}`);
+    assert(Math.abs(bgmInitial.volume - 0.15) < 0.001, `BB-010: initial BGM volume is ${bgmInitial.volume}, expected 0.15`);
+    const independentVolume = JSON.parse(await readGame(desktop, `(() => {
+      const beforeSfx=sfxVolume; setBgmVolume(37); toggleBgmMute(); const muted={volume:bgmVolume,muted:bgmMuted,sfx:sfxVolume}; toggleBgmMute();
+      return JSON.stringify({muted,bgmStored:localStorage.getItem('babaa-bgm-volume'),sfxStored:localStorage.getItem('babaa-sfx-volume')});
+    })()`));
+    assert(independentVolume.muted.volume === 0.37 && independentVolume.muted.muted && independentVolume.muted.sfx === 0.65, 'BB-010: BGM volume or mute is not independent from SFX');
+    assert(independentVolume.bgmStored === '37' && independentVolume.sfxStored === '65', 'BB-010: independent volume settings were not persisted');
+    const bgmUfo = await readGame(desktop, "(() => { state='play'; switchBgm('ufo'); return bgmTrack; })()");
+    await desktop.waitForTimeout(500);
+    assert(bgmUfo === 'ufo' && (await readGame(desktop, 'bgmTrack')) === 'ufo', 'BB-010: UFO BGM was not selected');
+    const bgmPlay = await readGame(desktop, "(() => { switchBgm('play'); return bgmTrack; })()");
+    await desktop.waitForTimeout(500);
+    assert(bgmPlay === 'play', 'BB-010: play BGM was not restored after UFO');
+    const bgmPaused = JSON.parse(await readGame(desktop, "(() => { pauseBgm(); return JSON.stringify({paused:bgmPaused,track:bgmTrack}); })()"));
+    assert(bgmPaused.paused && bgmPaused.track === 'play', 'BB-010: BGM did not pause with the game');
+    const bgmResumed = JSON.parse(await readGame(desktop, "(() => { resumeBgm(); return JSON.stringify({paused:bgmPaused,track:bgmTrack}); })()"));
+    assert(!bgmResumed.paused && bgmResumed.track === 'play', 'BB-010: BGM did not resume from the same track');
+    await readGame(desktop, "startClear();");
+    await desktop.waitForTimeout(500);
+    assert(await readGame(desktop, 'bgmTrack') === 'clear', 'BB-010: clear BGM was not selected');
+    await readGame(desktop, "next();");
+    await desktop.waitForTimeout(500);
+    assert(await readGame(desktop, 'bgmTrack') === 'play', 'BB-010: next stage did not restore play BGM');
+    await readGame(desktop, "end('ボール切れ！');");
+    await desktop.waitForTimeout(500);
+    assert(await readGame(desktop, "JSON.stringify({track:bgmTrack,audio:bgmAudio===null})") === '{"track":"","audio":true}', 'BB-010: game over did not stop BGM');
+    await readGame(desktop, "showTitleScreen();");
+    await desktop.waitForTimeout(500);
+    assert(await readGame(desktop, 'bgmTrack') === 'title', 'BB-010: title BGM was not restored');
+    assert(['battle-of-grandma.mp3','abduction-panic.mp3','grandma-saved.mp3','midnight-farm.mp3'].every((name) => bgmRequested.has(name)), `BB-010: missing BGM requests: ${[...bgmRequested].join(',')}`);
 
     const ballOut = await readGame(desktop, `(() => {
       state='play'; life=1; blocks=[{x:20,y:120,w:60,h:24,r:0}]; ufo=null; balls=[ball(320,H+30,0,100)]; update(.01); draw();
