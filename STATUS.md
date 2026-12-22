@@ -34,6 +34,12 @@
 
 ## 今回の検証
 
+### v0.10.0公開完了（2026-12-22）
+- PR #6（BB-010 / BB-011）の最新コミット `9dbab81` を確認し、push・pull_request双方のPlaywright headlessチェック（Runs `51033156917` / `51033170887`）成功後、マージコミット `d7e5de4` でmainへマージ。
+- GitHub PagesデプロイRun `51034250583`成功。公開URL `https://momo-pai.github.io/babaa-block-breaker/` を対象にしたGitHub Actions Run `51034488860`成功。v0.10.0表示、タイトルからGAME START、BB-005〜011回帰、物語操作、スター／シールド実取得とCanvas表示、実行時エラーなしを確認。
+- Issue #5（BB-010）とIssue #7（BB-011）を実装・公開確認後にクローズ。
+- 今後も`.github/workflows/headless-regression.yml`のpush / pull_request回帰テストを継続する。音声の実聴取とPC・スマートフォン実機確認は未実施（ヘッドレス運用）。
+
 ### BB-011完了（2026-12-22）
 - PR #6のBGM4曲・独立音量調整を維持したまま、物語非表示ボタンと新規アイテム取得経路の修正を追加。
 - `index.html` の表示バージョンをv0.10.0へ更新。物語ボタンは非表示・一時停止・最初からの順で、非表示時はアニメーションを停止して物語ウィンドウと黒背景を直ちに隠し、表示時は冒頭から再生する。
