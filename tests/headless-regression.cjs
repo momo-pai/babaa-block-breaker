@@ -16,12 +16,16 @@ async function main() {
   const errors = [];
   try {
     const desktop = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+    let iteRequested = false;
+    desktop.on('request', (request) => {
+      if (request.url().endsWith('/assets/sfx/ite.wav')) iteRequested = true;
+    });
     desktop.on('pageerror', (error) => errors.push(`desktop pageerror: ${error.message}`));
     desktop.on('console', (message) => {
       if (message.type() === 'error') errors.push(`desktop console: ${message.text()}`);
     });
     await desktop.goto(baseUrl, { waitUntil: 'networkidle' });
-    assert(await desktop.locator('.version').textContent() === 'VER. 0.8.0', 'desktop version is not v0.8.0');
+    assert(await desktop.locator('.version').textContent() === 'VER. 0.8.1', 'desktop version is not v0.8.1');
     const desktopStory = await desktop.locator('#storyText').evaluate((el) => ({
       duration: getComputedStyle(el).animationDuration,
       transform: getComputedStyle(el.parentElement).transform,
@@ -58,6 +62,16 @@ async function main() {
     assert(initialState.state === 'play', `desktop state after GAME START: ${initialState.state}`);
     assert(initialState.x !== movedState.x || initialState.y !== movedState.y, 'ball did not move after GAME START');
     assert(movedState.blocks <= initialState.blocks, 'block count increased during play');
+    assert(iteRequested, 'BB-009: いてっ voice asset was not requested during game startup');
+
+    const ballOut = await readGame(desktop, `(() => {
+      state='play'; life=1; blocks=[{x:20,y:120,w:60,h:24,r:0}]; ufo=null; balls=[ball(320,H+30,0,100)]; update(.01); draw();
+      return JSON.stringify({state,ending,life,sadLoaded:ART.sad.complete&&ART.sad.naturalWidth>0});
+    })()`);
+    const ballOutState = JSON.parse(ballOut);
+    await desktop.screenshot({ path: '/tmp/bb009-ball-out-sad.png', fullPage: false });
+    assert(ballOutState.state === 'over' && ballOutState.ending === 'empty', 'BB-009: ball-out game over did not enter the empty ending');
+    assert(ballOutState.sadLoaded, 'BB-009: sad granny asset was not loaded');
 
     const bb006 = await readGame(desktop, `(() => {
       state='play'; hits=2; starTimer=0; hitInvuln=0;
@@ -130,7 +144,7 @@ async function main() {
     const shieldStillVisible = JSON.parse(await readGame(desktop, 'JSON.stringify({timer:shieldTimer,used:shieldUsed})'));
     assert(shieldStillVisible.timer > 14 && !shieldStillVisible.used, 'BB-008: shield was consumed immediately after acquisition');
 
-    await readGame(desktop, "state='play'; activatePower('star');");
+    await readGame(desktop, "startNewGame(); state='play'; activatePower('star');");
     await desktop.locator('#quickPause').click();
     const pausedStar = Number(await readGame(desktop, 'starTimer'));
     await desktop.waitForTimeout(1100);
