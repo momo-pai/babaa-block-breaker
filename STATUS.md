@@ -50,6 +50,7 @@
 - 静的検証：`node --check` 成功、`git diff --check` 成功、参照素材の欠落なし。
 - ヘッドレスブラウザ検証：Playwrightを`headless:true`で起動したが、Chromiumが`MachPortRendezvousServer ... Permission denied`でSIGTRAP終了。GUIブラウザ、全画面化、フォーカス移動は行っていないため、BB-005 / BB-006 / BB-007の実ブラウザ合格条件は未確認。
 - GitHub Pages確認：公開URLは現在v0.7.8を配信しており、v0.7.9は未公開。PRレビュー・main統合後の反映確認が必要。
+- レビューPR：#1 `https://github.com/momo-pai/babaa-block-breaker/pull/1`。BB-007実装コミット：`0128c87`。対象ブランチ：`codex/cloud-handoff-20261218-bb006`。
 
 ## 更新テンプレート
 日付 / 担当 / 対象タスク / 実装内容 / コミット・ブランチ / 検証結果 / 未確認・問題 / 次の作業。
