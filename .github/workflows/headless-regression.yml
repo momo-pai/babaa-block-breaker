@@ -2,6 +2,12 @@ name: Headless regression
 
 on:
   workflow_dispatch:
+    inputs:
+      test_url:
+        description: 'Optional URL to test instead of the local checkout'
+        required: false
+        type: string
+        default: ''
   push:
     branches:
       - codex/cloud-handoff-20261218-bb006
@@ -10,6 +16,8 @@ jobs:
   playwright:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    env:
+      TEST_URL: ${{ inputs.test_url }}
     steps:
       - name: Check out PR branch
         uses: actions/checkout@v4
@@ -22,6 +30,7 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Start local server
+        if: ${{ !inputs.test_url }}
         run: python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/babaa-http.log 2>&1 &
       - name: Run BB-005 to BB-007 regression
         run: node tests/headless-regression.cjs
