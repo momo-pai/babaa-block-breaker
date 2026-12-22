@@ -15,19 +15,37 @@ async function main() {
   const browser = await chromium.launch({ headless: true });
   const errors = [];
   try {
-    const desktop = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    const desktop = await browser.newPage({ viewport: { width: 1280, height: 720 } });
     desktop.on('pageerror', (error) => errors.push(`desktop pageerror: ${error.message}`));
     desktop.on('console', (message) => {
       if (message.type() === 'error') errors.push(`desktop console: ${message.text()}`);
     });
     await desktop.goto(baseUrl, { waitUntil: 'networkidle' });
-    assert(await desktop.locator('.version').textContent() === 'VER. 0.7.9', 'desktop version is not v0.7.9');
+    assert(await desktop.locator('.version').textContent() === 'VER. 0.8.0', 'desktop version is not v0.8.0');
     const desktopStory = await desktop.locator('#storyText').evaluate((el) => ({
       duration: getComputedStyle(el).animationDuration,
       transform: getComputedStyle(el.parentElement).transform,
     }));
-    assert(desktopStory.duration === '48s', `desktop crawl duration changed unexpectedly: ${desktopStory.duration}`);
+    assert(desktopStory.duration === '26s', `desktop crawl duration is ${desktopStory.duration}, expected 26s`);
     assert(desktopStory.transform !== 'none', 'desktop crawl has no perspective transform');
+    await desktop.screenshot({ path: '/tmp/bb008-desktop-title-start.png', fullPage: false });
+    await desktop.waitForTimeout(400);
+    assert(await desktop.locator('#storyText').isVisible(), 'desktop story is not visible within 0.5 seconds');
+    await desktop.locator('#storyWindow').screenshot({ path: '/tmp/bb008-desktop-story-0.4s.png' });
+    const wideDesktop = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    wideDesktop.on('pageerror', (error) => errors.push(`wide desktop pageerror: ${error.message}`));
+    await wideDesktop.goto(baseUrl, { waitUntil: 'networkidle' });
+    const wideStory = await wideDesktop.locator('#storyText').evaluate((el) => ({
+      duration: getComputedStyle(el).animationDuration,
+      fontSize: Number.parseFloat(getComputedStyle(el).fontSize),
+      transform: getComputedStyle(el.parentElement).transform,
+    }));
+    assert(wideStory.duration === '26s', `1440px crawl duration is ${wideStory.duration}, expected 26s`);
+    assert(wideStory.fontSize >= 16, `1440px story text is too small: ${wideStory.fontSize}px`);
+    assert(wideStory.transform !== 'none', '1440px crawl has no perspective transform');
+    await wideDesktop.waitForTimeout(400);
+    await wideDesktop.screenshot({ path: '/tmp/bb008-desktop-wide-story-0.4s.png', fullPage: false });
+    await wideDesktop.close();
     await desktop.locator('#titleStart').click();
     await desktop.waitForTimeout(700);
     assert(await desktop.locator('#gameWrap').isVisible(), 'desktop game did not start');
@@ -71,7 +89,7 @@ async function main() {
       activatePower('star');
       const starNoHit=ball(old.x,old.y,0,0); starNoHit.lock=0; balls=[starNoHit]; update(.01); const starHits=hits;
       balls=[ball(320,300,100,-100)]; activatePower('speed'); const firstSpeed=Math.abs(balls[0].vx); activatePower('speed'); const secondSpeed=Math.abs(balls[0].vx);
-      shieldTimer=15; shieldUsed=false; const shieldBall=ball(320,pyPad+15,0,100); balls=[shieldBall]; update(.01);
+      shieldTimer=15; shieldUsed=false; const shieldBall=ball(320,SHIELD_Y-8,0,100); balls=[shieldBall]; update(.01);
       const shieldState={used:shieldUsed,up:shieldBall.vy<0};
       starTimer=0; speedTimer=0; shieldTimer=0; shieldUsed=false; setSpeedPower(false);
       hits=0; hitInvuln=0; const firstHit=ball(old.x,old.y,0,0); firstHit.lock=0; balls=[firstHit]; update(.01); const afterFirst=hits;
@@ -85,6 +103,31 @@ async function main() {
     assert(bb007State.shieldState.used && bb007State.shieldState.up, 'BB-007: shield did not reflect exactly one downward ball');
     assert(bb007State.afterFirst === 1 && bb007State.afterSecond === 1, 'BB-007: global post-hit invulnerability failed');
     assert(bb007State.life2 === 2 && bb007State.life3 === 3 && bb007State.lifeCap === 3, 'BB-007: stage life recovery failed');
+
+    const bb008Visuals = await readGame(desktop, `(() => {
+      state='play'; pad=320; pyPad=650; old={x:320,y:250,d:1}; balls=[]; items=[{x:pad,y:pyPad,pulse:0,type:'star'}]; starTimer=0; shieldTimer=0; shieldUsed=false; update(.016);
+      return JSON.stringify({starCollected:starTimer>9,itemsAfterStar:items.length});
+    })()`);
+    const bb008VisualState = JSON.parse(bb008Visuals);
+    assert(bb008VisualState.starCollected && bb008VisualState.itemsAfterStar === 0, 'BB-008: star was not collected through the item path');
+    await desktop.waitForTimeout(120);
+    const starPixelA = await readGame(desktop, '(() => { const p=g.getImageData(Math.round(old.x+33),Math.round(old.y-8),1,1).data; return JSON.stringify([...p]); })()');
+    await desktop.screenshot({ path: '/tmp/bb008-star-rainbow-a.png' });
+    await desktop.waitForTimeout(420);
+    const starPixelB = await readGame(desktop, '(() => { const p=g.getImageData(Math.round(old.x+33),Math.round(old.y-8),1,1).data; return JSON.stringify([...p]); })()');
+    await desktop.screenshot({ path: '/tmp/bb008-star-rainbow-b.png' });
+    assert(starPixelA !== starPixelB, 'BB-008: star glow color did not change on Canvas');
+    const shieldVisual = await readGame(desktop, `(() => {
+      starTimer=0; shieldTimer=0; shieldUsed=false; items=[{x:pad,y:pyPad,pulse:0,type:'shield'}]; balls=[]; update(.016);
+      const p=g.getImageData(320,SHIELD_Y+5,1,1).data;
+      return JSON.stringify({shieldCollected:shieldTimer>14,itemsAfterShield:items.length,pixel:[...p]});
+    })()`);
+    const shieldVisualState = JSON.parse(shieldVisual);
+    await desktop.screenshot({ path: '/tmp/bb008-shield-acquired.png' });
+    assert(shieldVisualState.shieldCollected && shieldVisualState.itemsAfterShield === 0, 'BB-008: shield was not collected through the item path');
+    assert(shieldVisualState.pixel[2] > shieldVisualState.pixel[0] && shieldVisualState.pixel[2] > 90, 'BB-008: blue shield is not visibly rendered on Canvas');
+    const shieldStillVisible = JSON.parse(await readGame(desktop, 'JSON.stringify({timer:shieldTimer,used:shieldUsed})'));
+    assert(shieldStillVisible.timer > 14 && !shieldStillVisible.used, 'BB-008: shield was consumed immediately after acquisition');
 
     await readGame(desktop, "state='play'; activatePower('star');");
     await desktop.locator('#quickPause').click();
@@ -124,7 +167,7 @@ async function main() {
     const crawlPage = await browser.newPage({ viewport: { width: 393, height: 852 }, isMobile: true, hasTouch: true });
     crawlPage.on('pageerror', (error) => errors.push(`crawl pageerror: ${error.message}`));
     await crawlPage.goto(baseUrl, { waitUntil: 'networkidle' });
-    await crawlPage.waitForTimeout(29000);
+    await crawlPage.waitForTimeout(25000);
     assert(!(await crawlPage.locator('#storyWindow').isVisible()), 'mobile story overlay did not disappear after the full crawl');
     await crawlPage.close();
 
@@ -141,7 +184,7 @@ async function main() {
       lineHeight: getComputedStyle(el).lineHeight,
     }));
     assert(titleBox.height <= 852, 'mobile title does not fit in one viewport');
-    assert(mobileStory.duration === '28s', `mobile crawl duration is ${mobileStory.duration}, expected 28s`);
+    assert(mobileStory.duration === '24s', `mobile crawl duration is ${mobileStory.duration}, expected 24s`);
     assert(mobileStory.transform !== 'none', 'mobile crawl has no perspective transform');
     await mobile.waitForTimeout(600);
     assert(await mobile.locator('#storyText').isVisible(), 'mobile story is not visible within 0.5 seconds');
@@ -152,6 +195,7 @@ async function main() {
     await mobile.locator('#touchRail').click({ position: { x: 40, y: 10 } });
     const mobileState = await readGame(mobile, 'JSON.stringify({state, x:pad})');
     assert(JSON.parse(mobileState).state === 'play', 'mobile rail did not leave game in play state');
+    await mobile.screenshot({ path: '/tmp/bb008-mobile-game.png', fullPage: false });
 
     if (errors.length) failures.push(...errors);
     if (failures.length) throw new Error(failures.join('\n'));
