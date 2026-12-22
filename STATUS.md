@@ -49,6 +49,8 @@
 - BB-007実装：無敵スター（10秒）、爆速ボール（8秒・1.5倍）、セーフティシールド（15秒・1回反射）、専用Canvasアイコン/HUD/ルール説明、残球回復、被弾後1秒の全ボール無敵を追加。新規ゲーム・次面開始で一時効果をリセット。
 - 静的検証：`node --check` 成功、`git diff --check` 成功、参照素材の欠落なし。
 - ヘッドレスブラウザ検証：Playwrightを`headless:true`で起動したが、Chromiumが`MachPortRendezvousServer ... Permission denied`でSIGTRAP終了。GUIブラウザ、全画面化、フォーカス移動は行っていないため、BB-005 / BB-006 / BB-007の実ブラウザ合格条件は未確認。
+- 2026-12-22 PR引き継ぎ検証：Chromiumを再試行し、Playwright内のFirefox/WebKitも`headless:true`で試行。ChromiumはMachPort権限制限、Firefox/WebKitはSIGABRT/Abort trapで終了。GUIブラウザは使用していない。
+- 2026-12-22静的受け入れチェック：BB-007の定数（10秒 / 8秒 / 15秒 / 1.5倍）、残球回復、被弾後無敵の実装参照を確認。`node --check`、`git diff --check`、素材参照チェックは成功。
 - GitHub Pages確認：公開URLは現在v0.7.8を配信しており、v0.7.9は未公開。PRレビュー・main統合後の反映確認が必要。
 - レビューPR：#1 `https://github.com/momo-pai/babaa-block-breaker/pull/1`。BB-007実装コミット：`0128c87`。対象ブランチ：`codex/cloud-handoff-20261218-bb006`。
 
