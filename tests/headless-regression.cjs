@@ -74,7 +74,31 @@ async function main() {
     assert(bb007State.shieldState.used && bb007State.shieldState.up, 'BB-007: shield did not reflect exactly one downward ball');
     assert(bb007State.afterFirst === 1 && bb007State.afterSecond === 1, 'BB-007: global post-hit invulnerability failed');
     assert(bb007State.life2 === 2 && bb007State.life3 === 3 && bb007State.lifeCap === 3, 'BB-007: stage life recovery failed');
+    const clearScenes = await readGame(desktop, `(() => {
+      state='play'; blocks=[]; ufo=null; Math.random=()=>0.1; startClear();
+      const first={type:clearType,state}; clearTime=4.69; return JSON.stringify(first);
+    })()`);
+    const clearA = JSON.parse(clearScenes);
+    await desktop.waitForTimeout(180);
+    const afterClearA = JSON.parse(await readGame(desktop, 'JSON.stringify({stage,state})'));
+    const clearB = await readGame(desktop, `(() => {
+      Math.random=()=>0.9; blocks=[]; ufo=null; startClear();
+      const second={type:clearType,state}; clearTime=5.69; return JSON.stringify(second);
+    })()`);
+    const clearBState = JSON.parse(clearB);
+    await desktop.waitForTimeout(180);
+    const afterClearB = JSON.parse(await readGame(desktop, 'JSON.stringify({stage,state})'));
+    assert(clearA.type === 0 && clearA.state === 'clearing', 'clear scene A did not start');
+    assert(clearBState.type === 1 && clearBState.state === 'clearing', 'clear scene B did not start');
+    assert(afterClearA.stage >= 2 && afterClearB.stage >= 3, 'clear scene did not transition to next stage');
     await desktop.close();
+
+    const crawlPage = await browser.newPage({ viewport: { width: 393, height: 852 }, isMobile: true, hasTouch: true });
+    crawlPage.on('pageerror', (error) => errors.push(`crawl pageerror: ${error.message}`));
+    await crawlPage.goto(baseUrl, { waitUntil: 'networkidle' });
+    await crawlPage.waitForTimeout(29000);
+    assert(!(await crawlPage.locator('#storyWindow').isVisible()), 'mobile story overlay did not disappear after the full crawl');
+    await crawlPage.close();
 
     const mobile = await browser.newPage({ viewport: { width: 393, height: 852 }, isMobile: true, hasTouch: true });
     mobile.on('pageerror', (error) => errors.push(`mobile pageerror: ${error.message}`));
