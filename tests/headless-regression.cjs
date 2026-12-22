@@ -74,8 +74,8 @@ async function main() {
       const beforeSfx=sfxVolume; bgmMuted=false; setBgmVolume(37); toggleBgmMute(); const muted={volume:bgmVolume,muted:bgmMuted,sfx:sfxVolume}; toggleBgmMute();
       return JSON.stringify({muted,sfxUnchanged:sfxVolume===beforeSfx,bgmStored:localStorage.getItem('babaa-bgm-volume')});
     })()`));
-    assert(independentVolume.muted.volume === 0.37 && independentVolume.muted.muted && independentVolume.muted.sfx === 0.65 && independentVolume.sfxUnchanged, 'BB-010: BGM volume or mute is not independent from SFX');
-    assert(independentVolume.bgmStored === '37', 'BB-010: BGM volume setting was not persisted');
+    assert(independentVolume.muted.volume === 0.37 && independentVolume.muted.muted && independentVolume.muted.sfx === 0.65 && independentVolume.sfxUnchanged, `BB-010: BGM volume or mute is not independent from SFX: ${JSON.stringify(independentVolume)}`);
+    assert(independentVolume.bgmStored === '37', `BB-010: BGM volume setting was not persisted: ${JSON.stringify(independentVolume)}`);
     await readGame(desktop, "(() => { state='play'; switchBgm('ufo'); })()");
     await desktop.waitForTimeout(700);
     assert(await readGame(desktop, 'bgmTrack') === 'ufo', `BB-010: UFO BGM was not selected: ${await readGame(desktop, 'bgmTrack')}`);
